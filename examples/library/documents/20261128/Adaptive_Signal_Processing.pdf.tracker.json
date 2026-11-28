@@ -1,0 +1,25 @@
+{
+  "Version": 1,
+  "Records": [
+    {
+      "Id": "fb26546ef6f65f84a0ce2e0fc3a919e9",
+      "Source": "Internet",
+      "Date": "20261128",
+      "Title": "Adaptive Signal Processing",
+      "Author": "Demo Research Group",
+      "Venue": "Demo Research Notes",
+      "Year": "2026",
+      "Details": "signal processing adaptive filters communications",
+      "Extension": "pdf",
+      "Score": "90",
+      "Review": "4",
+      "Category": "documents",
+      "Attachment": "Adaptive_Signal_Processing.pdf",
+      "OriginalFilename": "Adaptive_Signal_Processing.pdf",
+      "PendingAttachmentSource": "",
+      "AddedVia": "Single",
+      "Deleted": false,
+      "PermanentlyDeleted": false
+    }
+  ]
+}

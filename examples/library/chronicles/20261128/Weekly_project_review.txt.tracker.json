@@ -1,0 +1,25 @@
+{
+  "Version": 1,
+  "Records": [
+    {
+      "Id": "c2b468ecc8285b87ad353d081dbf791d",
+      "Source": "Demo User",
+      "Date": "20261128",
+      "Title": "Weekly project review",
+      "Author": "Demo User",
+      "Venue": "Demo Research Notes",
+      "Year": "2026",
+      "Details": "Review open questions; choose next measurements.",
+      "Extension": "txt",
+      "Score": "",
+      "Review": "1",
+      "Category": "chronicles",
+      "Attachment": "Weekly_project_review.txt",
+      "OriginalFilename": "Weekly_project_review.txt",
+      "PendingAttachmentSource": "",
+      "AddedVia": "Single",
+      "Deleted": false,
+      "PermanentlyDeleted": false
+    }
+  ]
+}

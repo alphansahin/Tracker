@@ -1,0 +1,25 @@
+{
+  "Version": 1,
+  "Records": [
+    {
+      "Id": "93c58189e78e5896a062a3a359b78851",
+      "Source": "Internet",
+      "Date": "20261128",
+      "Title": "Receiver configuration",
+      "Author": "Demo User",
+      "Venue": "Demo Research Notes",
+      "Year": "2026",
+      "Details": "Sample rate: 44100\nProject: wireless testbed\nArchive this configuration.",
+      "Extension": "txt",
+      "Score": "",
+      "Review": "1",
+      "Category": "cabinets",
+      "Attachment": "Receiver_configuration.txt",
+      "OriginalFilename": "Receiver_configuration.txt",
+      "PendingAttachmentSource": "",
+      "AddedVia": "Single",
+      "Deleted": false,
+      "PermanentlyDeleted": false
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "Version": 1,
+  "Records": [
+    {
+      "Id": "b8fba50c9dd958ac8fa6c1247d8188a1",
+      "Source": "Internet",
+      "Date": "20261128",
+      "Title": "Practical MIMO Receivers",
+      "Author": "Demo Research Group",
+      "Venue": "Demo Research Notes",
+      "Year": "2026",
+      "Details": "MIMO wireless receiver experiments",
+      "Extension": "pdf",
+      "Score": "85",
+      "Review": "3",
+      "Category": "documents",
+      "Attachment": "Practical_MIMO_Receivers.pdf",
+      "OriginalFilename": "Practical_MIMO_Receivers.pdf",
+      "PendingAttachmentSource": "",
+      "AddedVia": "Single",
+      "Deleted": false,
+      "PermanentlyDeleted": false
+    }
+  ]
+}

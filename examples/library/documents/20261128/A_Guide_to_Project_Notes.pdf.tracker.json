@@ -1,0 +1,25 @@
+{
+  "Version": 1,
+  "Records": [
+    {
+      "Id": "903bc96861ea5659b25266f44fe7755c",
+      "Source": "Internet",
+      "Date": "20261128",
+      "Title": "A Guide to Project Notes",
+      "Author": "Demo Research Group",
+      "Venue": "Demo Research Notes",
+      "Year": "2026",
+      "Details": "projects notes organisation workflow",
+      "Extension": "pdf",
+      "Score": "",
+      "Review": "1",
+      "Category": "documents",
+      "Attachment": "A_Guide_to_Project_Notes.pdf",
+      "OriginalFilename": "A_Guide_to_Project_Notes.pdf",
+      "PendingAttachmentSource": "",
+      "AddedVia": "Single",
+      "Deleted": false,
+      "PermanentlyDeleted": false
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "Version": 1,
+  "Records": [
+    {
+      "Id": "5ab854c6ddf15990a7c1d59597fde4a3",
+      "Source": "Demo User",
+      "Date": "20261128",
+      "Title": "Experiment journal",
+      "Author": "Demo User",
+      "Venue": "Demo Research Notes",
+      "Year": "2026",
+      "Details": "Objective: compare two receiver designs.\nResult: save measured assumptions with results.",
+      "Extension": "txt",
+      "Score": "",
+      "Review": "1",
+      "Category": "chronicles",
+      "Attachment": "Experiment_journal.txt",
+      "OriginalFilename": "Experiment_journal.txt",
+      "PendingAttachmentSource": "",
+      "AddedVia": "Single",
+      "Deleted": false,
+      "PermanentlyDeleted": false
+    }
+  ]
+}

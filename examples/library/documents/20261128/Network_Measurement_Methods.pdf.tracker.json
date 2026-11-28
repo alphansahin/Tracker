@@ -1,0 +1,25 @@
+{
+  "Version": 1,
+  "Records": [
+    {
+      "Id": "0ab4afbf0aa65cd7afc22f5752f2ed48",
+      "Source": "Internet",
+      "Date": "20261128",
+      "Title": "Network Measurement Methods",
+      "Author": "Demo Research Group",
+      "Venue": "Demo Research Notes",
+      "Year": "2026",
+      "Details": "network measurement statistics reproducibility",
+      "Extension": "pdf",
+      "Score": "75",
+      "Review": "2",
+      "Category": "documents",
+      "Attachment": "Network_Measurement_Methods.pdf",
+      "OriginalFilename": "Network_Measurement_Methods.pdf",
+      "PendingAttachmentSource": "",
+      "AddedVia": "Single",
+      "Deleted": false,
+      "PermanentlyDeleted": false
+    }
+  ]
+}

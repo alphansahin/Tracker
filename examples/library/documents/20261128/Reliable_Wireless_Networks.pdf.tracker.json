@@ -1,0 +1,25 @@
+{
+  "Version": 1,
+  "Records": [
+    {
+      "Id": "51fcb57a38b45f279aa43c355eef2bec",
+      "Source": "Internet",
+      "Date": "20261128",
+      "Title": "Reliable Wireless Networks",
+      "Author": "Demo Research Group",
+      "Venue": "Demo Research Notes",
+      "Year": "2026",
+      "Details": "wireless network radio reliability evaluation",
+      "Extension": "pdf",
+      "Score": "92",
+      "Review": "4",
+      "Category": "documents",
+      "Attachment": "Reliable_Wireless_Networks.pdf",
+      "OriginalFilename": "Reliable_Wireless_Networks.pdf",
+      "PendingAttachmentSource": "",
+      "AddedVia": "Single",
+      "Deleted": false,
+      "PermanentlyDeleted": false
+    }
+  ]
+}

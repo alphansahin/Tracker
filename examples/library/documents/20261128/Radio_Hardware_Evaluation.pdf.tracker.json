@@ -1,0 +1,25 @@
+{
+  "Version": 1,
+  "Records": [
+    {
+      "Id": "b4bc64848f715fb2aff347e6e84e9cf3",
+      "Source": "Internet",
+      "Date": "20261128",
+      "Title": "Radio Hardware Evaluation",
+      "Author": "Demo Research Group",
+      "Venue": "Demo Research Notes",
+      "Year": "2026",
+      "Details": "radio hardware evaluation testbed wireless",
+      "Extension": "pdf",
+      "Score": "",
+      "Review": "1",
+      "Category": "documents",
+      "Attachment": "Radio_Hardware_Evaluation.pdf",
+      "OriginalFilename": "Radio_Hardware_Evaluation.pdf",
+      "PendingAttachmentSource": "",
+      "AddedVia": "Single",
+      "Deleted": false,
+      "PermanentlyDeleted": false
+    }
+  ]
+}

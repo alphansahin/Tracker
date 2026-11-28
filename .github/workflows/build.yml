@@ -1,0 +1,25 @@
+name: Windows portable build
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+      - name: Publish portable x64
+        shell: pwsh
+        run: ./scripts/Build-Release.ps1
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tracker-V3-win-x64-build
+          path: dist/win-x64/
+          if-no-files-found: error
+# GUI/microphone checks are run separately on an interactive Windows desktop.

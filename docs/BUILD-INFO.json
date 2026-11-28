@@ -1,0 +1,18 @@
+{
+  "Application": "Tracker V3",
+  "SnapshotDate": "2026-11-28",
+  "Target": "net9.0-windows",
+  "Runtime": "win-x64 self-contained",
+  "SDK": "9.0.321",
+  "RuntimePack": "9.0.23",
+  "License": "PolyForm-Noncommercial-1.0.0",
+  "Copyright": "2026 Alphan Sahin",
+  "DocumentPages": 38,
+  "ManualChapters": 36,
+  "Samples": "12 synthetic records; no personal library",
+  "SourceAdjustments": [
+    "SelfTests: standalone examples/library default",
+    "AutofillTests: compare title to synthetic metadata instead of private fixture word"
+  ],
+  "Notes": "Build timestamp and hashes vary with rebuilds; release SHA256SUMS covers final stamped binary."
+}

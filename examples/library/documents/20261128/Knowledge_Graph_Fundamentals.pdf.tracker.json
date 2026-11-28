@@ -1,0 +1,25 @@
+{
+  "Version": 1,
+  "Records": [
+    {
+      "Id": "b6a1e45fc7c25de59ada6cafb9dde9db",
+      "Source": "Internet",
+      "Date": "20261128",
+      "Title": "Knowledge Graph Fundamentals",
+      "Author": "Demo Research Group",
+      "Venue": "Demo Research Notes",
+      "Year": "2026",
+      "Details": "knowledge graph metadata connected documents",
+      "Extension": "pdf",
+      "Score": "80",
+      "Review": "2",
+      "Category": "documents",
+      "Attachment": "Knowledge_Graph_Fundamentals.pdf",
+      "OriginalFilename": "Knowledge_Graph_Fundamentals.pdf",
+      "PendingAttachmentSource": "",
+      "AddedVia": "Single",
+      "Deleted": false,
+      "PermanentlyDeleted": false
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "Version": 1,
+  "Roots": [
+    {
+      "Id": "3ff32da9094951d38862e50f3daf7f06",
+      "Title": "Projects",
+      "Expanded": true,
+      "KeywordsExpanded": true,
+      "Keywords": [
+        "wireless; MIMO"
+      ],
+      "Children": [
+        {
+          "Id": "b5955eede89a580ca3b4a8f8a7fc887c",
+          "Title": "Wireless systems",
+          "Expanded": true,
+          "KeywordsExpanded": true,
+          "Keywords": [
+            "wireless, network; MIMO"
+          ],
+          "Children": [
+            {
+              "Id": "e4c6769d57445356a3cc263565083358",
+              "Title": "Receiver experiments",
+              "Expanded": true,
+              "KeywordsExpanded": true,
+              "Keywords": [
+                "MIMO",
+                "receiver"
+              ],
+              "Children": []
+            }
+          ]
+        },
+        {
+          "Id": "9685431fc6325895911cb88e23bf5a87",
+          "Title": "Knowledge organisation",
+          "Expanded": true,
+          "KeywordsExpanded": true,
+          "Keywords": [
+            "knowledge; metadata"
+          ],
+          "Children": []
+        }
+      ]
+    },
+    {
+      "Id": "1e826cc0c567579ba45af6c55f9d8e3d",
+      "Title": "Methods",
+      "Expanded": true,
+      "KeywordsExpanded": true,
+      "Keywords": [
+        "measurement; reproducibility"
+      ],
+      "Children": []
+    },
+    {
+      "Id": "332ff8287e425eff9fb69a71c8381739",
+      "Title": "Reading list",
+      "Expanded": true,
+      "KeywordsExpanded": true,
+      "Keywords": [
+        "radio; signal"
+      ],
+      "Children": []
+    }
+  ]
+}

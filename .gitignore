@@ -1,0 +1,32 @@
+# Build products and release uploads stay outside Git history.
+**/bin/
+**/obj/
+**/publish/
+/dist/
+/release-assets/
+/artifacts/
+/.work/
+/.dotnet/
+/.nuget/
+/.appdata/
+**/portable/
+**/branding/rendered/
+.vs/
+*.user
+*.suo
+__pycache__/
+*.pyc
+
+# Local libraries and personal preferences must never be published.
+/library/
+**/tracker-settings.json
+**/tracker-settings.json.bak
+**/tracker-index.sqlite*
+**/tracker-view.json*
+**/tracker-import-settings.json*
+**/.tracker-delete-pending/
+*.json.bak
+/manual-capture-error.txt
+
+# Synthetic examples and documentation images are intentional public assets.
+# The curated portable ZIP in downloads/ is also intentionally versioned.

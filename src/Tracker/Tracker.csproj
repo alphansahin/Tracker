@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>branding\Tracker.ico</ApplicationIcon>
+    <AssemblyName>Tracker</AssemblyName>
+    <AssemblyTitle>Tracker V3</AssemblyTitle>
+    <Product>Tracker V3</Product>
+  </PropertyGroup>
+  <ItemGroup><Compile Remove="branding\source\**\*.cs;design-previews\**\*.cs" /></ItemGroup>
+  <ItemGroup><AssemblyMetadata Include="BuildUtc" Value="$([System.DateTime]::UtcNow.ToString('O'))" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="icons\K.bmp;icons\LK.bmp" />
+    <EmbeddedResource Include="branding\Tracker.ico" LogicalName="Tracker.AppIcon" />
+    <EmbeddedResource Include="branding\Tracker.png" LogicalName="Tracker.AboutIcon" />
+    <Content Include="licenses\*.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="Portable-README.txt" Link="README.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <PackageReference Include="PdfPig" Version="0.1.16" />
+  </ItemGroup>
+  <Target Name="StampTrackerIntegrity" AfterTargets="Publish" Condition="'$(PublishSingleFile)' == 'true' And '$(RuntimeIdentifier)' != ''">
+    <Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\Stamp-Integrity.ps1&quot; -Executable &quot;$(PublishDir)Tracker.exe&quot;" />
+  </Target>
+</Project>

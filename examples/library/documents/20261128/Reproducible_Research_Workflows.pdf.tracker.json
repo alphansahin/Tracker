@@ -1,0 +1,25 @@
+{
+  "Version": 1,
+  "Records": [
+    {
+      "Id": "e4aba92bb8e85cf6b550006faf792c56",
+      "Source": "Internet",
+      "Date": "20261128",
+      "Title": "Reproducible Research Workflows",
+      "Author": "Demo Research Group",
+      "Venue": "Demo Research Notes",
+      "Year": "2026",
+      "Details": "reproducibility methods software experiments",
+      "Extension": "pdf",
+      "Score": "84",
+      "Review": "3",
+      "Category": "documents",
+      "Attachment": "Reproducible_Research_Workflows.pdf",
+      "OriginalFilename": "Reproducible_Research_Workflows.pdf",
+      "PendingAttachmentSource": "",
+      "AddedVia": "Single",
+      "Deleted": false,
+      "PermanentlyDeleted": false
+    }
+  ]
+}

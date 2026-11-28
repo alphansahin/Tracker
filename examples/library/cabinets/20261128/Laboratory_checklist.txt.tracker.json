@@ -1,0 +1,25 @@
+{
+  "Version": 1,
+  "Records": [
+    {
+      "Id": "cb61de6523de5eaaa185efc4f6a230ce",
+      "Source": "Internet",
+      "Date": "20261128",
+      "Title": "Laboratory checklist",
+      "Author": "Demo User",
+      "Venue": "Demo Research Notes",
+      "Year": "2026",
+      "Details": "Network measurements, equipment settings and calibration checklist.",
+      "Extension": "txt",
+      "Score": "",
+      "Review": "1",
+      "Category": "cabinets",
+      "Attachment": "Laboratory_checklist.txt",
+      "OriginalFilename": "Laboratory_checklist.txt",
+      "PendingAttachmentSource": "",
+      "AddedVia": "Single",
+      "Deleted": false,
+      "PermanentlyDeleted": false
+    }
+  ]
+}
