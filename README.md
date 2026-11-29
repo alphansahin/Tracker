@@ -2,9 +2,15 @@
 
 <img src="docs/images/tracker-icon.png" width="136" alt="Tracker's connected-books icon">
 
-A portable Windows desktop application for publications, documents, project notes, recordings and cabinets. Organize a library with Active Folders keyword rules, then find records using fast indexed metadata filters.
+Tracker is a portable Windows desktop application for organizing papers, documents, project notes, and cabinets like conference proceeding files. 
 
-Created by **Alphan Sahin**, with development assistance from **OpenAI Codex**. Source-available under PolyForm Noncommercial 1.0.0.
+Long story short, I first started to code in 2010 when I was starting my PhD. It was originally writen in Visual Basic 6.0, which a legend, but quite outdated language now. Unfortunately, the original Trackker became slow as database grow over time. There were so bugs here and there. So, I was not able to use it in recent years. Recently, I want to give a shot Codex if I could resurrect the code, but this time in a much faster, less buggy, more conveniet. I think Codex did a remarkable job and took the original VB6 code, understood its functionalities, and converted it C#. I was also able to add new features.  I think I am quite happy with this new one. 
+
+The most important feature of this tool is Active Folder which uses keywords to find records. This is essentially tagging (I think software like Zotero etc may support it somehow). For me, this is essential as I go through many papers in a week, and I don't want to lose them. I don't want to store them in usual Windows folders as well because I cannot find them later. Storing all of them in a database by itself is also not very useful. So I started this Active Folder idea. Basically, you still have the database, but by adding keywords to virtual folders, you can find the relevant papers that have the corresponding keywords. I call "active" folder because the content can change over time as more paper are added. Note that one paper may related to many projects that I am working on. This tool help me quite a bit as it made me organized and quick. I hope it helps others too.
+
+Also, note that this repo overall geneated by Codex as there are so many moving pieces; it is hard for me to write all these details.
+
+Originally created by **Alphan Sahin**, with developped/improved with the assistance from **OpenAI Codex**. Source-available under PolyForm Noncommercial 1.0.0.
 
 **[Download Tracker V3 for Windows x64](downloads/Tracker-V3-win-x64.zip?raw=1)** · [Download checksums](downloads/SHA256SUMS.txt) · [PDF manual](docs/Tracker-V3-User-Manual.pdf)
 
