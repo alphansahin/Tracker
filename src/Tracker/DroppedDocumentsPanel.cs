@@ -60,7 +60,7 @@ internal sealed class DroppedDocumentsPanel : UserControl
         void Action(string name,Keys key,string hint,Action action){var button=new Button{Dock=DockStyle.Fill,Margin=new(3)};shortcuts.Register(button,name,key,Caption(hint),newline:true);button.Click+=(_,_)=>action();actions.Controls.Add(button);}
         Action("Check all",Keys.Control|Keys.Shift|Keys.A,"Check all remaining dropped files",()=>SetChecked(true));
         Action("Uncheck all",Keys.Control|Keys.Shift|Keys.U,"Uncheck the dropped files",()=>SetChecked(false));
-        Action("Autofill checked",Keys.Control|Keys.Shift|Keys.F,"Suggest metadata and copy text from the first four PDF pages; keep manual edits",()=>BatchTask=RunBatch(false));
+        Action("Autofill checked",Keys.Control|Keys.Shift|Keys.F,"Suggest metadata and copy text from up to 10 initial PDF pages, leaving the last 2 (at least 1 page); keep manual edits",()=>BatchTask=RunBatch(false));
         Action("Apply fields…",Keys.Control|Keys.Shift|Keys.E,"Copy chosen metadata fields from this document to checked documents",ApplyFields);
         Action("Create checked",Keys.Control|Keys.Shift|Keys.S,"Copy checked documents to the library using today's date folder",()=>BatchTask=RunBatch(true));
         UpdateStatus();

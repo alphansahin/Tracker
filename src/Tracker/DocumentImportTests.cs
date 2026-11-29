@@ -34,7 +34,7 @@ internal static class DocumentImportTests
             check(added==2&&a.Imported&&b.Imported&&!a.Checked&&!b.Checked&&library.Counts().GetValueOrDefault("documents")==2,"Bulk import copies checked files, indexes them and unchecks completed entries");
             check(library.Search("documents").All(record=>record.AddedVia=="Bulk"),"Bulk imports save and display the Bulk addition method in indexed results");
             var imported=library.Search("documents","Collision paper");check(imported.Count==2&&imported.Select(r=>r.Attachment).Distinct().Count()==2&&imported.Any(r=>r.Attachment.Contains("(2)")),"Bulk import safely handles matching document filenames with numeric suffixes");
-            check(library.Search("documents","PAGE 4").Count==2&&imported.All(r=>Path.GetFileName(Path.GetDirectoryName(r.AttachmentPath))==r.Date),"Bulk imports preserve first-four-page text, indexed search and date folders");
+            check(library.Search("documents","PAGE 4").Count==2&&imported.All(r=>Path.GetFileName(Path.GetDirectoryName(r.AttachmentPath))==r.Date),"Bulk imports preserve selected PDF text, indexed search and date folders");
         }
         a.Checked=b.Checked=true;check(DocumentImportSession.Import(session.Entries,root,cache,CancellationToken.None)==0,"Retrying a batch skips files already imported in this session");
         var invalid=session.Get(Path.Combine(source,"missing.pdf"));invalid.Checked=true;uncheckedDraft.Checked=true;uncheckedDraft.Value.Score="999";

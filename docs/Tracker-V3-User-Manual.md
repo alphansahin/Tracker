@@ -135,11 +135,11 @@ Double-click a file or press Enter while it is selected to open the original in 
 
 [Full screenshot](images/11-pdf-autofill.png)
 
-Autofill is optional and local. It uses bundled PdfPig to suggest available publication fields and copy selectable text from the first four PDF pages into Details / keywords. Shorter PDFs contribute their available pages. No installed PDF reader, remote service or additional runtime installation is required.
+Autofill is optional and local. Bundled PdfPig suggests publication fields and copies the first max(1, min(10, page count - 2)) PDF pages into Details / keywords: at least one page, at most ten, leaving the last two out when possible. No installed PDF reader or remote service is required.
 
 Embedded PDF metadata can be incomplete or wrong. Review suggestions, especially author, year and venue, before Create. Manual edits are protected during asynchronous autofill. A damaged or image-only PDF may provide little or no useful text; manual entry remains available. This is text extraction, not OCR.
 
-Title, Author and other single-line metadata inputs normalize multiline pasted text to one line. Details / keywords stays multiline. Review supports Unreviewed, Abstract, Skim and Read. Score may be blank, a dash, or an integer from 0 to 100.
+Single-line metadata inputs normalize multiline pasted text to one line. Details / keywords stays multiline with no application character cap; TXT/Markdown autofill reads the complete text. Review supports Unreviewed, Abstract, Skim and Read. Score may be blank, a dash, or 0 to 100.
 
 1. Select a PDF and check Autofill from selected file (Alt+F).
 2. Wait for the inline result, then inspect and correct the proposed fields.

@@ -20,7 +20,7 @@ Originally created by **Alphan Sahin**, developed and improved with assistance f
 
 1. Download and extract the complete portable ZIP into a writable folder, then run `Tracker.exe`. Windows 10/11 x64 is required; no installer, administrator rights or separate .NET installation is needed.
 2. Use the adjacent `library` folder, or choose **Library > New library** or **Open existing library** to use another location. To try the [example library](example-library/), copy it to a writable location and open that copy.
-3. Choose **New document**, select a source file and complete its details. Optional PDF autofill copies text from the first four pages. Choose **Create** and confirm.
+3. Choose **New document**, select a source file and complete its details. Optional PDF autofill copies the first `max(1, min(10, page count - 2))` pages: at least one page and at most ten, leaving the last two pages out when possible. Choose **Create** and confirm.
 4. Keep the addition window open to try **Undo addition (Ctrl+Alt+Z)**. It reverses the latest addition or batch while preserving your original source files and drafts. Closing the window keeps completed additions and clears the Undo history.
 5. Select a result to read its details, or double-click it to open its attachment. Use the checkboxes to select records for export or deletion.
 6. To try **Active Folders**, add keyword rules such as `radio, network` for AND or `radio; MIMO` for OR. Note the different punctuation for AND and OR conditions. Select an **Active Folder** to apply its saved keyword rules; the content **Filter** further narrows those results using AND. The live filter above the tree finds folder names and, optionally, keywords.

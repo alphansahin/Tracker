@@ -17,9 +17,10 @@ internal static class DocumentAutofill
         if(!File.Exists(path))return new([],"Attachment is unavailable. Check its location or Dropbox download status.");
         if(!Path.GetExtension(path).Equals(".pdf",StringComparison.OrdinalIgnoreCase))
         {
-            using var reader=new StreamReader(path,true);var buffer=new char[32000];int count=reader.ReadBlock(buffer,0,buffer.Length);
+            using var reader=new StreamReader(path,true);
+            string contents=reader.ReadToEndAsync(cancellation).GetAwaiter().GetResult();
             cancellation.ThrowIfCancellationRequested();
-            return new(new(){{"Details / keywords",new string(buffer,0,count)}},"Copied text to Details / keywords (up to 32,000 characters). Review before saving.");
+            return new(new(){{"Details / keywords",contents}},"Copied text to Details / keywords. Review before saving.");
         }
         // PDF parsing stays on a worker thread. Nothing is uploaded or written.
         using var document=PdfDocument.Open(path);
@@ -27,7 +28,7 @@ internal static class DocumentAutofill
         if(document.NumberOfPages==0)return new([],"This PDF has no pages. Enter details manually.");
         var page=document.GetPage(1);
         string text=ContentOrderTextExtractor.GetText(page,true).Replace("\0","").Trim();
-        int pageCount=Math.Min(4,document.NumberOfPages);
+        int pageCount=Math.Max(1,Math.Min(10,document.NumberOfPages-2));
         var pageTexts=new List<string>{text};
         for(int number=2;number<=pageCount;number++)
         {

@@ -7,7 +7,7 @@ internal sealed class RecordFields : UserControl
     readonly ComboBox review=new() { DropDownStyle=ComboBoxStyle.DropDownList, Dock=DockStyle.Fill };
     readonly ComboBox category=new() { DropDownStyle=ComboBoxStyle.DropDownList, Dock=DockStyle.Fill };
     readonly CheckBox autofill=new(){Text="Autofill from selected file (Alt+F)",AutoSize=true,Anchor=AnchorStyles.Left,Name="Autofill"};
-    readonly Label autofillStatus=new(){Dock=DockStyle.Fill,AutoEllipsis=true,Text="PDF: suggest metadata and copy text from the first 4 pages. Review before saving."};
+    readonly Label autofillStatus=new(){Dock=DockStyle.Fill,AutoEllipsis=true,Text="PDF: suggest metadata and copy up to 10 pages, leaving the last 2 (at least 1 page). Review before saving."};
     readonly ToolTip autofillHints=new(){AutoPopDelay=20000,ShowAlways=true};
     readonly HashSet<string> edited=[];
     readonly Dictionary<string,string> beforeAutofill=[];
@@ -35,7 +35,8 @@ internal sealed class RecordFields : UserControl
         {
             int row=table.RowCount++; table.RowStyles.Add(new(multiline?SizeType.Percent:SizeType.Absolute,multiline?100:34));
             table.Controls.Add(new Label { Text=label,AutoSize=true,Anchor=AnchorStyles.Left },0,row);
-            TextBox box=multiline?new TextBox():new SingleLineMetadataBox();
+            // Zero removes the native edit control's default typing/paste cap.
+            TextBox box=multiline?new TextBox{MaxLength=0}:new SingleLineMetadataBox();
             box.Text=value;box.Dock=DockStyle.Fill;box.Multiline=multiline;box.AcceptsReturn=multiline;box.ScrollBars=multiline?ScrollBars.Vertical:ScrollBars.None;
             box.Name=label;inputs[label]=box; table.Controls.Add(box,1,row);
             if(!creating&&!string.IsNullOrWhiteSpace(value))edited.Add(label);
@@ -53,7 +54,7 @@ internal sealed class RecordFields : UserControl
         autofillPanel.RowStyles.Add(new(SizeType.Absolute,26));autofillPanel.RowStyles.Add(new(SizeType.Percent,100));
         autofillPanel.Controls.Add(autofill);autofillPanel.Controls.Add(autofillStatus);table.Controls.Add(autofillPanel,1,autofillRow);
         autofill.Enabled=chooseAttachment||selectedFile!=null||Value.MetadataPath.Length>0;
-        autofill.AccessibleDescription="Toggle local autofill (Alt+F). PDF title/author and text from the first 4 pages (or all pages for shorter PDFs); TXT/MD text. Manually edited fields are kept. Existing records fill empty fields only. Unchecking cancels pending autofill and keeps already filled text.";
+        autofill.AccessibleDescription="Toggle local autofill (Alt+F). PDF title/author and text from max(1, min(10, page count - 2)) initial pages; complete TXT/MD text. Details / keywords has no application character cap. Manually edited fields are kept. Existing records fill empty fields only. Unchecking cancels pending autofill and keeps already filled text.";
         autofillHints.SetToolTip(autofill,autofill.AccessibleDescription);
         shortcuts.Add(Keys.Alt|Keys.F,()=>{if(autofill.Enabled)autofill.Checked=!autofill.Checked;});
         autofill.CheckedChanged+=(_,_)=>{if(autofill.Checked)AutofillTask=AutofillAsync();else{CancelAutofill();SetAutofillStatus("Autofill off. Any text already filled remains editable.");}};

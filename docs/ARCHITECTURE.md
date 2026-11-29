@@ -49,7 +49,7 @@ No external metadata/autofill service is used. Launching an attachment delegates
 | Workspace and tree | MainForm*.cs, FolderMap.cs, TreeIcons.cs | Category views, virtual grids, navigation, keyword hierarchy and saved openings |
 | Metadata and search | Library*.cs, Models.cs, Sqlite.cs, KeywordRules.cs | JSON records, Unicode substring candidates, AND/OR evaluation and revision-aware caches |
 | Imports and editing | NewDocumentDialog.cs, DocumentImport.cs, DroppedDocumentsPanel.cs, RecordEditor.cs | Per-file drafts, single/bulk/drop addition, field editing and review state |
-| PDF suggestions | DocumentAutofill.cs | Local text/metadata extraction and first-four-page Details |
+| PDF suggestions | DocumentAutofill.cs | Local text/metadata extraction; PDF page count is max(1, min(10, total pages - 2)); no Details character cap |
 | Addition confirmation/Undo | AdditionConfirmation.cs, AdditionUndoHistory.cs | Confirmation and in-memory receipts scoped to the open addition window |
 | File safety | Library.Deletion.cs, Library.Ownership.cs, TrackerTemp.cs | Independent attachment ownership, paired deletion/rollback and leased temporary sessions |
 | Preferences and identity | SettingsDialog.cs, LibraryLocation.cs, LibraryViewState.cs, ImportLocations.cs | User/library preferences, data locations and UI state |

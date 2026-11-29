@@ -61,7 +61,8 @@ Create checked. Drag files onto Documents/Cabinets to open the corresponding
 Drag and drop tab; drop more onto its queue to combine files from other folders.
 Repeated paths are queued once; identical names from different folders stay
 separate. Folders and Tracker metadata companions are not imported as attachments.
-Autofill suggests PDF metadata and copies selectable text from the first 4 pages.
+Autofill suggests PDF metadata and copies max(1, min(10, page count - 2)) initial pages.
+Details / keywords has no application character cap; TXT/MD autofill reads the complete text.
 Manual edits are preserved. Scans need OCR, which is not bundled; failed extraction
 permits manual editing. Review suggestions before saving.
 New attachments are copied into category/YYYYMMDD with readable Title_Author_Year

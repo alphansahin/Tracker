@@ -57,7 +57,7 @@ internal sealed class NewDocumentDialog : TrackerForm
                 void Action(string name,Keys keys,string hint,Action action){var button=new Button{Dock=DockStyle.Fill,Margin=new(3)};shortcuts.Register(button,name,keys,Caption(hint));button.Click+=(_,_)=>action();bar.Controls.Add(button);}
                 Action("Check all",Keys.Control|Keys.Shift|Keys.A,"Check all files in the displayed folder",()=>bulkBrowser.SetAllChecked(true));
                 Action("Uncheck all",Keys.Control|Keys.Shift|Keys.U,"Uncheck all queued files across folders",()=>{foreach(var draft in bulk.Entries)draft.Checked=false;bulkBrowser.UpdateStatuses();UpdateStatus();});
-                Action("Autofill checked",Keys.Control|Keys.Shift|Keys.F,"Read the first four PDF pages and suggest metadata for checked files; keep manual edits",()=>BatchTask=RunBatch(false));
+                Action("Autofill checked",Keys.Control|Keys.Shift|Keys.F,"Read up to 10 initial PDF pages, leaving the last 2 (at least 1 page) and suggest metadata for checked files; keep manual edits",()=>BatchTask=RunBatch(false));
                 Action("Apply fields…",Keys.Control|Keys.Shift|Keys.E,"Copy chosen metadata fields from the displayed file to checked files",ApplyCommonFields);
                 Action("Create checked",Keys.Control|Keys.Shift|Keys.S,"Copy checked files and metadata into the current library",()=>BatchTask=RunBatch(true));
             }

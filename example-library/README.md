@@ -2,7 +2,7 @@
 
 This folder is an example library that can be opened directly in Tracker using **Library > Open existing library**. Copy it elsewhere before experimenting so your repository stays clean.
 
-It contains 12 fictional records in Documents, Chronicles and Cabinets, plus an Active Folders tree. No real publications or private records are included. `import-sources/` contains two example PDFs and a checklist for trying single, bulk and drag-and-drop addition. The PDFs have five selectable-text pages to demonstrate the four-page autofill boundary.
+It contains 12 fictional records in Documents, Chronicles and Cabinets, plus an Active Folders tree. No real publications or private records are included. `import-sources/` contains two example PDFs and a checklist for trying single, bulk and drag-and-drop addition. The PDFs have five selectable-text pages; autofill copies the first three under the max(1, min(10, page count - 2)) rule.
 
 The example has no prebuilt index or personal preferences. Tracker builds its index on first opening. The test script uses temporary copies of this library, not a personal collection.
 
