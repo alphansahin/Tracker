@@ -19,12 +19,12 @@ Originally created by **Alphan Sahin**, developed and improved with assistance f
 ## Quick start
 
 1. Download and extract the complete portable ZIP into a writable folder, then run `Tracker.exe`. Windows 10/11 x64 is required; no installer, administrator rights or separate .NET installation is needed.
-2. Use the adjacent `library` folder, or choose **Library > New library** / **Open existing library** for another location. To try Tracker first, copy the [example library](example-library/) elsewhere and open that copy.
+2. Use the adjacent `library` folder, or choose **Library > New library** or **Open existing library** to use another location. To try the [example library](example-library/), copy it to a writable location and open that copy.
 3. Choose **New document**, select a source file and complete its details. Optional PDF autofill copies text from the first four pages. Choose **Create** and confirm.
-4. The addition window stays open. **Undo addition (Ctrl+Alt+Z)** reverses its latest addition/batch while keeping your original source files and drafts. Closing keeps completed additions and clears Undo.
-5. Select a result to read its details; double-click opens its attachment. Check boxes choose export/deletion targets.
-6. Filter with `radio, network` for AND or `radio; MIMO` for OR. Select an **Active Folder** to use its saved keyword rules; the content Filter narrows those results with AND. The live filter above the tree finds folder names and optional keywords.
-7. Use **Settings** for your default author, library health, file locations and About. **Refresh** updates the index; **Issues** explains problems.
+4. Keep the addition window open to try **Undo addition (Ctrl+Alt+Z)**. It reverses the latest addition or batch while preserving your original source files and drafts. Closing the window keeps completed additions and clears the Undo history.
+5. Select a result to read its details, or double-click it to open its attachment. Use the checkboxes to select records for export or deletion.
+6. To try **Active Folders**, add keyword rules such as `radio, network` for AND or `radio; MIMO` for OR. Note the different punctuation for AND and OR conditions. Select an **Active Folder** to apply its saved keyword rules; the content **Filter** further narrows those results using AND. The live filter above the tree finds folder names and, optionally, keywords.
+7. Use **Settings** to manage your default author, check library health, locate files and view About information. **Refresh** updates the index, and **Issues** explains detected problems.
 
 **Create writes immediately** to the library. **Delete checked is permanent** and is not covered by addition Undo. Export copies attachments without JSON; back up or move a collection by copying the whole closed library. Let cloud syncing finish before opening it on another computer.
 
@@ -38,7 +38,7 @@ Originally created by **Alphan Sahin**, developed and improved with assistance f
 - Move libraries between computers using relative paths, identify issues through highlights, follow progress and locate JSON files through Settings.
 - Use the same library across computers through Dropbox or similar folder-sync apps, even when the library’s folder path differs between computers.
 
-Tracker V3 reads JSON metadata; old AFD document conversion belongs to the previous release.
+Tracker V3 reads JSON metadata.
 
 ## Documentation
 

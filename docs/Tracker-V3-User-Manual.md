@@ -56,7 +56,7 @@ Show library folder opens the current root in File Explorer. You can also pass a
 2. To reopen a collection, choose Open existing library (Ctrl+O) and select its root. An empty unrelated directory is rejected.
 3. Confirm the root on the right side of the status bar before adding or deleting records.
 
-> Tracker V3 reads *.tracker.json metadata only. It does not read or convert old AFD document metadata. The earlier version must complete that transition before the JSON library is used here.
+> Tracker V3 reads *.tracker.json metadata. Open a library containing these metadata files and their corresponding attachments.
 
 ## 04. Portable layout and moving computers
 
@@ -384,7 +384,7 @@ Expand all and Collapse all are reversible temporary views. The active button be
 3. Use Reload map only when you want the saved version instead of current edits.
 4. Use Restore openings to return from a temporary tree view.
 
-> Importing an old map.txt/expansion.txt tree is separate from unsupported AFD document conversion. See the JSON/recovery chapter before replacing a map.
+> See the JSON/recovery chapter before importing a map.txt/expansion.txt tree or replacing an existing map.
 
 ## 22. Indexing, progress and responsive views
 

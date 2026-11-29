@@ -18,7 +18,7 @@ library/
 
 The bracket notation above denotes separate attachment and metadata files, not literal brackets in filenames. `tracker-settings.json` lives beside the executable and holds its library locator and default personal author. It is not part of the public package.
 
-Record metadata version 1 has a `Records` array with one current record. Stable `Id` and relative `Attachment` are essential. Date is the addition folder date; Year is publication year. `AddedVia` is Single/Bulk for new additions or Unknown when unspecified. Multi-record JSON keeps its final array entry. Backups are `*.json.bak`, not separate active records. Unknown custom root properties are retained as inert JSON. There is no AFD conversion in this release.
+Record metadata version 1 has a `Records` array with one current record. Stable `Id` and relative `Attachment` are essential. Date is the addition folder date; Year is publication year. `AddedVia` is Single/Bulk for new additions or Unknown when unspecified. Multi-record JSON keeps its final array entry. Backups are `*.json.bak`, not separate active records. Unknown custom root properties are retained as inert JSON.
 
 The tree uses `Version`, `Roots` and nodes with `Id`, `Title`, `Expanded`, `KeywordsExpanded`, `Keywords`, `Children`. Folder paths organize navigation; a selected branch uses its own keyword rows, not inherited ancestor rules. The separate old `map.txt`/`expansion.txt` tree importer remains available when a JSON map is absent.
 
