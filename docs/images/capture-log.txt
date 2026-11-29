@@ -1,1 +1,0 @@
-Real Tracker V3 controls rendered with synthetic examples. Display paths normalized to C:\Tracker. No private library opened.

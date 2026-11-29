@@ -1,13 +1,13 @@
 """Generate only synthetic, redistributable examples. Requires reportlab."""
-import json, uuid
+import argparse, json, uuid
 from pathlib import Path
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4
 
-ROOT = Path(__file__).resolve().parents[1]
-EXAMPLES = ROOT / 'examples'
-LIBRARY = EXAMPLES / 'library'
-SOURCES = EXAMPLES / 'import-sources'
+parser = argparse.ArgumentParser(description='Create a new fictional Tracker example library.')
+parser.add_argument('--output', type=Path, default=Path(__file__).resolve().parents[1])
+LIBRARY = parser.parse_args().output.resolve()
+SOURCES = LIBRARY / 'import-sources'
 
 def pdf(path, title, author='Demo Research Group'):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -46,7 +46,8 @@ def node(title, keywords=(), children=()):
                 Expanded=True,KeywordsExpanded=True,Keywords=list(keywords),Children=list(children))
 
 def main():
-    if LIBRARY.exists(): raise SystemExit('Demo library already exists; inspect it before regeneration.')
+    if LIBRARY.exists() and any(LIBRARY.iterdir()):
+        raise SystemExit('A Tracker library already exists here. Choose a new --output folder; nothing was overwritten.')
     SOURCES.mkdir(parents=True,exist_ok=True)
     for title, terms, review, score in [
         ('Reliable Wireless Networks','wireless network radio reliability evaluation','4','92'),

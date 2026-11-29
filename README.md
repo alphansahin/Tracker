@@ -14,62 +14,66 @@ This new version has a much more stable database, supports indexing, and require
 
 Originally created by **Alphan Sahin**, developed and improved with assistance from **OpenAI Codex**. Source-available under PolyForm Noncommercial 1.0.0.
 
-**[Download Tracker V3 for Windows x64](downloads/Tracker-V3-win-x64.zip?raw=1)** · [Download checksums](downloads/SHA256SUMS.txt) · [PDF manual](docs/Tracker-V3-User-Manual.pdf)
+**[Download Tracker V3 for Windows x64](downloads/Tracker-V3-win-x64.zip?raw=1)** · [Checksums](downloads/SHA256SUMS.txt) · [PDF manual](docs/Tracker-V3-User-Manual.pdf)
 
-Extract the ZIP and run `Tracker.exe`. No installer or separate .NET installation is required.
+## Quick start
+
+1. Download and extract the complete portable ZIP into a writable folder, then run `Tracker.exe`. Windows 10/11 x64 is required; no installer, administrator rights or separate .NET installation is needed.
+2. Use the adjacent `library` folder, or choose **Library > New library** / **Open existing library** for another location. To try Tracker first, copy the [example library](example-library/) elsewhere and open that copy.
+3. Choose **New document**, select a source file and complete its details. Optional PDF autofill copies text from the first four pages. Choose **Create** and confirm.
+4. The addition window stays open. **Undo addition (Ctrl+Alt+Z)** reverses its latest addition/batch while keeping your original source files and drafts. Closing keeps completed additions and clears Undo.
+5. Select a result to read its details; double-click opens its attachment. Check boxes choose export/deletion targets.
+6. Filter with `radio, network` for AND or `radio; MIMO` for OR. Select an **Active Folder** to use its saved keyword rules; the content Filter narrows those results with AND. The live filter above the tree finds folder names and optional keywords.
+7. Use **Settings** for your default author, library health, file locations and About. **Refresh** updates the index; **Issues** explains problems.
+
+**Create writes immediately** to the library. **Delete checked is permanent** and is not covered by addition Undo. Export copies attachments without JSON; back up or move a collection by copying the whole closed library. Let cloud syncing finish before opening it on another computer.
 
 ![Tracker V3 workspace with synthetic demonstration records](docs/images/01-workspace.png)
 
-## Start using Tracker
-
-Use the **Download Tracker V3** link above, or get **Tracker-V3-win-x64.zip** from Releases. Extract the whole ZIP into a writable folder and run `Tracker.exe`. Windows 10/11 x64 is required. No administrator rights, OCX registration, database server or separate .NET installation is needed. The portable release includes the runtime, PDF extraction code, manual and icons.
-
-On first launch, Tracker uses a `library` folder beside the executable. Use **Library > New library** or **Library > Open existing library** for a different location. Back up a library before changing it. Tracker V3 reads JSON document metadata; it does not convert the old AFD format. Use the previous release separately for that transition.
-
-Read the **[illustrated PDF manual](docs/Tracker-V3-User-Manual.pdf)** or the **[Markdown manual](docs/Tracker-V3-User-Manual.md)**. The [quick start](docs/QUICKSTART.md) covers the first few minutes.
-
-To upload this source to an existing repository named Tracker, follow the **[GitHub Desktop guide](docs/GITHUB-DESKTOP.md)**. A [feature coverage map](docs/FEATURE-COVERAGE.md) links every workflow to its manual chapter and screenshots.
-
 ## Main features
 
-- Documents, Chronicles and Cabinets, with details, review state, score and addition method.
-- Single, bulk and drag-and-drop addition for documents and cabinets; four-page PDF autofill.
-- Create confirmation and unlimited window-local Undo batches; closing an addition window clears Undo.
-- Active Folders hierarchy with embedded level/K/key icons, keyword rules and live tree filtering.
-- Commas for AND; semicolons and separate keyword rows for OR. A content Filter is ANDed with an Active Folder's complete rules.
-- Indexed substring metadata search, cached category views, status/progress feedback and issue highlights.
-- Notes, chronicles and Windows audio recording; attachment export and explicit permanent deletion.
-- Portable library-relative paths, JSON sidecars, a rebuildable SQLite index, and grouped temporary work files.
-- Settings explains library/configuration files; About shows credits, compile date, full-file SHA-256 and embedded integrity checks.
+- Add files individually, in bulk or by drag and drop; autofill details from PDFs locally and undo additions while the window remains open, without a fixed batch limit.
+- Find content using Active Folders, independent AND/OR filters and fast indexed metadata search; retain each category’s view.
+- Create notes, chronicles and audio recordings; export attachments and permanently delete records together with their attachments.
+- Move libraries between computers using relative paths, identify issues through highlights, follow progress and locate JSON files through Settings.
+- Use the same library across computers through Dropbox or similar folder-sync apps, even when the library’s folder path differs between computers.
 
-Create saves immediately to the library. Undo removes only the newly created library copies and JSON; original external source files remain untouched. Normal Delete checked is permanent and has no post-close Undo.
+Tracker V3 reads JSON metadata; old AFD document conversion belongs to the previous release.
 
-## Repository layout
+## Documentation
 
-| Folder | Contents |
-|---|---|
-| `src/Tracker/` | C# WinForms source, regression checks, assets and dependency notices |
-| `docs/` | PDF/Markdown manual, screenshots, quick start and technical guides |
-| `examples/` | Entirely synthetic sample library and import sources |
-| `scripts/` | Build, test, package and manual-generation commands |
-| `tools/ManualCapture/` | Developer-only harness that renders real Tracker windows with sample data |
-| `.github/workflows/` | Windows build and portable-release artifact workflow |
-| `downloads/` | Ready-to-run portable ZIP and checksums, intentionally included for easy download |
-| `release-assets/` | Locally prepared downloads; ignored by Git, upload to Releases |
+- **User manual:** [PDF](docs/Tracker-V3-User-Manual.pdf) or [Markdown](docs/Tracker-V3-User-Manual.md)
+- **[Build from scratch](docs/BUILDING.md)** — prerequisites, compiling, testing and packaging
+- **[Architecture and data](docs/ARCHITECTURE.md)** — components, JSON, indexing and file operations
+- **[Licensing](docs/LICENSING.md)** — permitted noncommercial use and modification
 
-## Build and test
+## Source code
 
-On Windows, install the **.NET 9 SDK** for development, then run from the repository root:
+`src/Tracker/` contains the C# WinForms application and its tests. `src/scripts/` contains build, test and package commands. [`example-library/`](example-library/) contains an example library with fictional records and sample import files, while `downloads/` contains the ready-to-run portable ZIP.
+
+With the .NET 9 SDK and PowerShell 7 installed on Windows:
 
 ```powershell
-pwsh -File scripts/Build-Release.ps1
-pwsh -File scripts/Test.ps1 -InterfaceOnly
+pwsh -File src/scripts/Build-Release.ps1
+pwsh -File src/scripts/Test.ps1 -InterfaceOnly
 ```
 
-The application appears in `dist/win-x64/`. A full regression run is `pwsh -File scripts/Test.ps1`; it creates isolated temporary libraries, including a 10,000-record benchmark. Do not point tests at a personal library. See [development](docs/DEVELOPMENT.md), [architecture](docs/ARCHITECTURE.md) and [release instructions](docs/PUBLISHING.md).
+The portable output is `dist/win-x64/`. See [build instructions](docs/BUILDING.md) for the complete workflow.
 
-GitHub-ready means prepared for upload: this folder has not been pushed or published automatically. The unpacked executable is too large for an ordinary GitHub Git file. The smaller compressed portable ZIP is intentionally included in `downloads/`; it can also be attached to a GitHub Release.
+## License
 
-## License and dependencies
+Tracker source and documentation use [PolyForm Noncommercial 1.0.0](LICENSE), with the attribution in [NOTICE](NOTICE). Keep [third-party notices](#third-party-notices) and bundled dependency licenses with redistributed builds.
 
-[PolyForm Noncommercial 1.0.0](LICENSE) for Tracker source and documentation. Keep [third-party notices](THIRD_PARTY_NOTICES.md) and the bundled PdfPig license with redistributed builds. Building may download NuGet/runtime packs; running the portable application does not require those development tools or network services.
+## Third-party notices
+
+Tracker source and this manual are licensed under PolyForm Noncommercial 1.0.0, copyright 2026 Alphan Sahin. Development assistance: OpenAI Codex.
+
+### PdfPig 0.1.16
+
+PDF reading is supplied by PdfPig, licensed under Apache License 2.0. Its complete supplied license/notices are retained in [src/Tracker/licenses/PdfPig-LICENSE.txt](src/Tracker/licenses/PdfPig-LICENSE.txt) and copied to the portable `licenses` folder. Upstream: <https://github.com/UglyToad/PdfPig>.
+
+### .NET / Windows
+
+The self-contained release embeds .NET runtime components. Microsoft publishes .NET under MIT with additional third-party notices: <https://github.com/dotnet/runtime/blob/main/LICENSE.TXT> and <https://github.com/dotnet/runtime/blob/main/THIRD-PARTY-NOTICES.TXT>. The runtime license and third-party notice files are included in the portable ZIP. No Microsoft endorsement is implied.
+
+SQLite access uses the Windows-provided `winsqlite3.dll`; recording uses Windows `winmm.dll`. These operating-system components are not copied into this source package.

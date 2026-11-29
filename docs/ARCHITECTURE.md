@@ -41,3 +41,25 @@ Normal deletion permanently removes metadata, backup and owned attachment. `.tra
 Owned leased sessions under `%TEMP%/TrackerV3` hold recordings and staging. The same-volume rule may require a destination-side fallback. SQLite transaction files and uncommitted recovery journals stay beside library data; a separate `%TEMP%/.net` runtime cache may remain. Cleanup is scoped to Tracker-owned sessions and protects active instances. Cloud synchronization is supported for moving a closed collection, not simultaneous multi-user database writes.
 
 No external metadata/autofill service is used. Launching an attachment delegates to its Windows file association, which can have its own behavior. See the [manual](Tracker-V3-User-Manual.pdf) for recovery and user procedures.
+
+## Source components
+
+| Area | Main files | Responsibility |
+|---|---|---|
+| Workspace and tree | MainForm*.cs, FolderMap.cs, TreeIcons.cs | Category views, virtual grids, navigation, keyword hierarchy and saved openings |
+| Metadata and search | Library*.cs, Models.cs, Sqlite.cs, KeywordRules.cs | JSON records, Unicode substring candidates, AND/OR evaluation and revision-aware caches |
+| Imports and editing | NewDocumentDialog.cs, DocumentImport.cs, DroppedDocumentsPanel.cs, RecordEditor.cs | Per-file drafts, single/bulk/drop addition, field editing and review state |
+| PDF suggestions | DocumentAutofill.cs | Local text/metadata extraction and first-four-page Details |
+| Addition confirmation/Undo | AdditionConfirmation.cs, AdditionUndoHistory.cs | Confirmation and in-memory receipts scoped to the open addition window |
+| File safety | Library.Deletion.cs, Library.Ownership.cs, TrackerTemp.cs | Independent attachment ownership, paired deletion/rollback and leased temporary sessions |
+| Preferences and identity | SettingsDialog.cs, LibraryLocation.cs, LibraryViewState.cs, ImportLocations.cs | User/library preferences, data locations and UI state |
+| Integrity and audio | BuildIntegrity.cs, BuildInfo.cs, Recorder.cs | Compile/hash display and Windows recording controls |
+| Tests | *Tests.cs | Isolated synthetic data, UI/workflows, recovery and search checks |
+
+## Request/data flow
+
+At startup the chosen root is resolved, the saved tree/view is loaded, and an existing index can provide results while background verification checks file changes. Refresh writes changed metadata into the index and reconciles attachment issues; UI grids reuse revision-aware caches until the indexed data changes. Background work reports progress back to the UI thread rather than rescanning files during painting.
+
+For an addition, the dialog retains a separate editable draft per source. Create confirms the destination, opens/validates each source, stages a complete attachment copy, writes its JSON sidecar, then updates the index. Original source files are not modified. The dialog's Undo receipts identify only its own successful additions. Receipt hashes are checked for the whole batch before paired deletion, and the drafts remain available for correction. Closing ends that window's history; ordinary metadata edits and permanent deletion do not become a global Undo stack.
+
+JSON and attachment files are authoritative. The SQLite index is a derived cache; deleting or editing index rows is not a way to safely remove a document. Finished ICO/PNG and K/key assets are embedded at build time, so neither runtime operation nor source compilation needs artwork-generation code.

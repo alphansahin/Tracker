@@ -1,6 +1,6 @@
-# Licensing choices for this publication
+# Licensing
 
-Tracker V3 is **source-available under PolyForm Noncommercial License 1.0.0**. This is the selected license, replacing the unpublished MIT draft during package preparation.
+Tracker V3 is **source-available under PolyForm Noncommercial License 1.0.0**. The full license and required attribution are supplied in the repository.
 
 - Permitted noncommercial purposes include use, modification and redistribution under the license terms.
 - The license expressly permits use by specified noncommercial organizations, including educational institutions and public research organizations, regardless of their funding source or resulting funding obligations.
@@ -10,6 +10,6 @@ Tracker V3 is **source-available under PolyForm Noncommercial License 1.0.0**. T
 
 The full, unmodified [LICENSE](../LICENSE) controls; this summary does not add restrictions or change its terms. [Official PolyForm text](https://polyformproject.org/licenses/noncommercial/1.0.0).
 
-This is not described as OSI open source, since that definition allows commercial redistribution and commercial fields of use. See the [Open Source Definition](https://opensource.org/osd). MIT would have allowed sale and commercial use, which is why it was not kept for this publication.
+This is not described as OSI open source, since that definition allows commercial redistribution and commercial fields of use. See the [Open Source Definition](https://opensource.org/osd). 
 
-PdfPig and .NET retain their own licenses. Tracker's noncommercial terms do not replace those third-party grants. See [third-party notices](../THIRD_PARTY_NOTICES.md).
+PdfPig and .NET retain their own licenses. Tracker's noncommercial terms do not replace those third-party grants. See [third-party notices](../README.md#third-party-notices).

@@ -49,7 +49,7 @@ internal static class AutofillTests
         check(!DocumentAutofill.Supports("a.doc")&&DocumentAutofill.Read(Path.Combine(scratch,"missing.pdf")).Fields.Count==0,"Unsupported and missing attachments have a manual fallback");
         string textFile=Path.Combine(scratch,"notes.txt");File.WriteAllText(textFile,"Text notes for keyword indexing");check(DocumentAutofill.Read(textFile).Fields["Details / keywords"].Contains("Text notes"),"Text attachments can autofill Details / keywords locally");
         using(var cancellation=new CancellationTokenSource()){cancellation.Cancel();bool cancelled=false;try{DocumentAutofill.Read(fixture,cancellation.Token);}catch(OperationCanceledException){cancelled=true;}check(cancelled,"Cancelled extraction stops before reading the PDF");}
-        foreach(string path in Directory.EnumerateFiles(samples,"*.pdf",SearchOption.AllDirectories))
+        foreach(string path in Directory.EnumerateFiles(samples,"*.pdf",SearchOption.AllDirectories).Where(path=>File.Exists(path+".tracker.json")))
         {
             string before=JsonIO.Hash(path);var sample=DocumentAutofill.Read(path);
             string expectedTitle=File.Exists(path+".tracker.json")?Library.ReadMetadata(path+".tracker.json").Records.Single().Title:Path.GetFileNameWithoutExtension(path).Replace('_',' ');

@@ -11,7 +11,7 @@
     <AssemblyTitle>Tracker V3</AssemblyTitle>
     <Product>Tracker V3</Product>
   </PropertyGroup>
-  <ItemGroup><Compile Remove="branding\source\**\*.cs;design-previews\**\*.cs" /></ItemGroup>
+
   <ItemGroup><AssemblyMetadata Include="BuildUtc" Value="$([System.DateTime]::UtcNow.ToString('O'))" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="icons\K.bmp;icons\LK.bmp" />
     <EmbeddedResource Include="branding\Tracker.ico" LogicalName="Tracker.AppIcon" />

@@ -88,7 +88,7 @@ internal static class SelfTests
             Check(map.Roots[0].Expanded&&map.Roots[0].KeywordsExpanded&&map.Roots[0].Children[0].Expanded&&map.Roots[1].Expanded,"Expansion imports account for keyword groups and keyword leaves");
             Reject(()=>FolderMap.Parse("<L1>\nOrphan\n0\n</L1>\nend"),"Orphan map branches rejected");
             Reject(()=>FolderMap.Parse("<L0>\nRoot\n0\n</L0>"),"Truncated map rejected");
-            string samples=args.SkipWhile(x=>x!="--samples").Skip(1).FirstOrDefault()??Path.Combine(Environment.CurrentDirectory,"examples","library");
+            string samples=args.SkipWhile(x=>x!="--samples").Skip(1).FirstOrDefault()??Path.Combine(Environment.CurrentDirectory,"example-library");
             string libraryPath=Path.Combine(scratch,"library");Directory.CreateDirectory(libraryPath);
             int expected=0,files=0;var sourceHashes=new Dictionary<string,string>();
             if(Directory.Exists(samples))
