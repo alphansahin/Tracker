@@ -13,12 +13,28 @@ public sealed partial class MainForm : TrackerForm
     readonly TreeView tree=new(){Dock=DockStyle.Fill,HideSelection=false,LabelEdit=true,AllowDrop=true};
     sealed class ResultsGrid:DataGridView
     {
+        internal string CategoryName="documents";
+        internal bool CheckHeaderDirty=true;
+        internal CheckState CachedCheckHeaderState;
         internal List<Record> Items=[];public ResultsGrid(){DoubleBuffered=true;}
         internal void TestMouseClick(int column,int row)=>OnCellMouseClick(new DataGridViewCellMouseEventArgs(column,row,4,4,new MouseEventArgs(MouseButtons.Left,1,4,4,0)));
+        internal void TestHeaderClick(int column,MouseButtons button=MouseButtons.Left)=>OnColumnHeaderMouseClick(new DataGridViewCellMouseEventArgs(column,-1,4,4,new MouseEventArgs(button,1,4,4,0)));
+        internal void TestCheckKeys(Keys keys)=>OnKeyDown(new KeyEventArgs(keys));
         internal void TestDrop(IDataObject data)=>OnDragDrop(new DragEventArgs(data,0,0,0,DragDropEffects.Copy,DragDropEffects.Copy));
+        internal void TestPdfDrag(int column,int row)
+        {
+            var cell=GetCellDisplayRectangle(column,row,false);int x=cell.Left+8,y=cell.Top+cell.Height/2;
+            OnMouseDown(new MouseEventArgs(MouseButtons.Left,1,x,y,0));
+            OnMouseMove(new MouseEventArgs(MouseButtons.Left,0,x+SystemInformation.DragSize.Width+8,y,0));
+            OnMouseUp(new MouseEventArgs(MouseButtons.Left,1,x,y,0));
+        }
+        internal void TestCopyFeedback(DragDropEffects effect)=>OnGiveFeedback(new GiveFeedbackEventArgs(effect,true));
+        internal DragAction TestCopyQuery(int keys=0,bool escape=false)
+        {var args=new QueryContinueDragEventArgs(keys,escape,(keys&1)!=0?DragAction.Continue:DragAction.Drop);OnQueryContinueDrag(args);return args.Action;}
     }
     ResultsGrid grid=new ResultsGrid(){Dock=DockStyle.Fill,ReadOnly=false,VirtualMode=true,AllowUserToAddRows=false,AllowUserToDeleteRows=false,AutoGenerateColumns=false,SelectionMode=DataGridViewSelectionMode.FullRowSelect,MultiSelect=true,RowHeadersVisible=false};
     bool replacingRows;
+    FormWindowState lastVisibleWindowState=FormWindowState.Normal;
     readonly TabControl tabs=new(){Dock=DockStyle.Top,Height=30};
     readonly TextBox search=new SingleLineMetadataBox(){Anchor=AnchorStyles.Left|AnchorStyles.Right,Margin=Padding.Empty,PlaceholderText="Filter metadata (Enter)"};
     readonly TextBox details=new(){Dock=DockStyle.Fill,Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical};
@@ -48,7 +64,7 @@ public sealed partial class MainForm : TrackerForm
 
     public MainForm(string? initial)
     {
-        Text="Tracker V3"; Width=1440; Height=900; MinimumSize=new(900,600); KeyPreview=true;
+        Text=BuildInfo.DisplayName; Width=1440; Height=900; MinimumSize=new(900,600); KeyPreview=true;
         var bar=new StatusStrip{ShowItemToolTips=true};bar.Items.Add(status);bar.Items.Add(listProgress);bar.Items.Add(libraryLocation);Controls.Add(work);Controls.Add(bar);Controls.Add(tools);
         bar.SizeChanged+=(_,_)=>FitLibraryStatus();libraryLocation.TextChanged+=(_,_)=>FitLibraryStatus();
         void Tool(string title,Action action,Keys shortcut,string description,bool right=false)
@@ -118,13 +134,15 @@ public sealed partial class MainForm : TrackerForm
         {
             recordActions.ColumnStyles.Add(new(SizeType.Percent,100f/3));var button=new Button{Dock=DockStyle.Fill,Margin=new(2)};button.Click+=(_,_)=>Attempt(action);shortcuts.Register(button,text,key,description);recordActions.Controls.Add(button);
         }
-        RecordAction("Update details",EditSelected,Keys.Control|Keys.E,"Edit the selected document's metadata and review notes");RecordAction("Export checked",Export,Keys.Control|Keys.Shift|Keys.E,"Export checked attachments without JSON metadata");RecordAction("Delete checked",Delete,Keys.Control|Keys.Shift|Keys.D,"Delete checked records after reviewing the deletion options");right.Panel2.Controls.Add(recordActions);
+        RecordAction("Update details",EditSelected,Keys.Control|Keys.E,"Edit the selected document's metadata and review notes");RecordAction("Export checked",Export,Keys.Control|Keys.Shift|Keys.E,"Copy checked attachments to a chosen folder");RecordAction("Delete checked",Delete,Keys.Control|Keys.Shift|Keys.D,"Delete checked records after reviewing the deletion options");right.Panel2.Controls.Add(recordActions);
         shortcuts.Add(Keys.Control|Keys.F,()=>{search.Focus();search.SelectAll();});shortcuts.Add(Keys.F6,()=>SetActiveFolder(!activeFolder));
-        ConfigureResultGrid(grid);
+        SetupPdfCopyCommands();ConfigureResultGrid(grid,"documents");
         search.KeyDown+=(_,e)=>{if(e.KeyCode==Keys.Enter){e.SuppressKeyPress=true;RunSearch();}};
         hints.SetToolTip(search,KeywordRules.SearchHint);
         LoadIcons(); SetupTree();
         timer.Tick+=async(_,_)=>{ if(!refreshing && interactionDepth==0 && !OwnedForms.Any()&&schedule.Due(Environment.TickCount64)) await RefreshLibrary(false); }; timer.Start();
+        Resize+=(_,_)=>{if(WindowState!=FormWindowState.Minimized)lastVisibleWindowState=WindowState;};
+        Load+=(_,_)=>{if(!previewMode)MainWindowPlacement.Restore(this,AppContext.BaseDirectory);};
         Shown+=async(_,_)=>
         {
             if(previewMode)return;
@@ -135,10 +153,11 @@ public sealed partial class MainForm : TrackerForm
         };
         FormClosing+=async(_,e)=>
         {
+            if(outgoingPdfDrag){e.Cancel=true;status.Text="Finish or cancel the file drag before closing Tracker.";return;}
             if(closing){e.Cancel=!closeReady;return;}
-            if(busy){e.Cancel=true;status.Text="Please wait for the current index update to finish.";return;}
+            if(busy){e.Cancel=true;status.Text="Please wait for the current library operation to finish.";return;}
             timer.Stop();if(!ConfirmMapSave()){e.Cancel=true;timer.Start();return;}
-            Attempt(SaveViewState);
+            Attempt(SaveViewState);if(!previewMode)Attempt(()=>MainWindowPlacement.Save(this,AppContext.BaseDirectory,lastVisibleWindowState==FormWindowState.Maximized));
             e.Cancel=true;closing=true;lifetime.Cancel();watcher?.Dispose();work.Enabled=tools.Enabled=false;status.Text="Finishing the library index…";
             // Let the background connection close before closing the final connection. SQLite can
             // then checkpoint the WAL into the portable database before the library is copied.
@@ -173,7 +192,7 @@ public sealed partial class MainForm : TrackerForm
             var loaded=FolderMap.Load(path); var next=new Library(path); library?.Dispose(); library=next;map=loaded;mapHash=JsonIO.Hash(FolderMap.FilePath(path));mapDirty=false;libraryLocation.Text="Library: "+next.Root;ConfigureWatcher(next.Root);BuildTree();
             try{ApplyViewState(LibraryViewState.Load(next.Root));}catch(Exception){ApplyViewState(new());}
             try{LibraryLocation.Remember(AppContext.BaseDirectory,next.Root);}catch(IOException){ /* Folder selection remains available when optional application settings are not writable. */ }catch(UnauthorizedAccessException){}
-            Text="Tracker V3 — "+path;bool reused=ShowCachedLibraryIndex();await RefreshLibrary(!reused,reused);
+            Text=BuildInfo.DisplayName+" — "+path;bool reused=ShowCachedLibraryIndex();await RefreshLibrary(!reused,reused);
         }
         catch(Exception ex){MessageBox.Show(this,ex.Message,"Open library failed");}
     }
@@ -195,7 +214,7 @@ public sealed partial class MainForm : TrackerForm
     }
     async Task RefreshLibrary(bool announce=true,bool showProgress=false)
     {
-        if(library==null||refreshing||closing)return;
+        if(library==null||refreshing||busy||closing)return;
         var current=library;var currentSchedule=schedule;int revision=currentSchedule.Begin();
         refreshing=true;busy=announce;
         bool acceptProgress=announce||showProgress;
@@ -250,6 +269,7 @@ public sealed partial class MainForm : TrackerForm
     }
     void RunSearch()
     {
+        InvalidatePdfCopySelection();
         if(library==null)return;
         lastListUpdateSucceeded=false;
         try
@@ -322,7 +342,7 @@ public sealed partial class MainForm : TrackerForm
     LibraryViewState CaptureViewState()
     {
         categorySearches[Category]=search.Text;var tag=SelectedTag;
-        return new LibraryViewState{Category=Category,DocumentsUseActiveFolder=activeFolder,TreeFilterIncludeKeywords=treeFilterKeywords.Checked,FolderId=tag?.Folder.Id??"",NodeKind=tag?.Kind??"branch",KeywordIndex=tag?.Index??-1,KeywordText=tag?.Kind=="keyword"?tag.Folder.Keywords.ElementAtOrDefault(tag.Index)??"":"",Searches=new(categorySearches)};
+        return new LibraryViewState{Category=Category,DocumentsUseActiveFolder=activeFolder,TreeFilterIncludeKeywords=treeFilterKeywords.Checked,FolderId=tag?.Folder.Id??"",NodeKind=tag?.Kind??"branch",KeywordIndex=tag?.Index??-1,KeywordText=tag?.Kind=="keyword"?tag.Folder.Keywords.ElementAtOrDefault(tag.Index)??"":"",Searches=new(categorySearches),ColumnOrders=CaptureResultColumnOrders()};
     }
     void SaveViewState()
     {
@@ -330,6 +350,7 @@ public sealed partial class MainForm : TrackerForm
     }
     void ApplyViewState(LibraryViewState state)
     {
+        RestoreResultColumnOrders(state.ColumnOrders);
         ClearTreeFilter();
         restoringView=loadingTree=true;
         try
@@ -349,7 +370,7 @@ public sealed partial class MainForm : TrackerForm
         IComparer<string> comparer=sortField=="Score"?Comparer<string>.Create((a,b)=>{double.TryParse(a,out double x);double.TryParse(b,out double y);return x.CompareTo(y);}):StringComparer.OrdinalIgnoreCase;
         rows=CachedSort(Category,rows,Field,comparer);
         grid.Items=rows;replacingRows=true;grid.SuspendLayout();try{if(grid.RowCount!=rows.Count){grid.RowCount=rows.Count;resultGridResizes++;}}finally{grid.ResumeLayout();replacingRows=false;}
-        grid.Invalidate();UpdateDetails();
+        InvalidateResultCheckHeader(grid);grid.Invalidate();UpdateDetails();
     }
     void UpdateDetails()
     {
@@ -392,7 +413,7 @@ public sealed partial class MainForm : TrackerForm
     void Export()
     {
         if(library==null||busy)return; var selected=CheckedRecords(); if(selected.Count==0){MessageBox.Show(this,"Check records to export.");return;}
-        using var picker=new FolderBrowserDialog{Description="Export checked attachments (without Tracker JSON metadata)"}; if(picker.ShowDialog(this)!=DialogResult.OK)return;
+        using var picker=new FolderBrowserDialog(); if(picker.ShowDialog(this)!=DialogResult.OK)return;
         library.Export(selected,picker.SelectedPath);SetResultsStatus($"Exported {selected.Count} attachments.");
     }
     void Delete()
@@ -400,8 +421,41 @@ public sealed partial class MainForm : TrackerForm
         if(library==null||busy||refreshing)return;var selected=CheckedRecords();if(selected.Count==0)return;
         using var confirm=new DeleteRecordsDialog(selected.Count);
         if(confirm.ShowDialog(this)!=DialogResult.OK)return;
-        SetResultsStatus("Deleting selected records and attachments…");status.Owner?.Refresh();try{library.DeleteRecords(selected);}finally{checks.Clear();RunSearch();}
-        SetResultsStatus($"Deleted {selected.Count:N0} records."+(library.Issues.Any(issue=>issue.StartsWith("Deletion cleanup pending:"))?" File cleanup is pending while Windows or syncing is using files; Tracker will retry automatically. See Issues.":""));
+        DeletionTask=DeleteSelectedAsync(selected.ToArray());
+    }
+    internal Task DeletionTask {get;private set;}=Task.CompletedTask;
+    async Task DeleteSelectedAsync(Record[] selected)
+    {
+        var current=library!;busy=true;interactionDepth++;timer.Stop();work.Enabled=tools.Enabled=false;
+        SetResultsStatus("Checking files before deletion...");
+        bool acceptProgress=true;Exception? failure=null;
+        (string[] Issues,Dictionary<string,RecordIssue> Records)? result=null;
+        Action<string> progress=message=>
+        {
+            if(IsDisposed||!IsHandleCreated)return;
+            try{BeginInvoke(()=>{if(acceptProgress&&!closing&&ReferenceEquals(library,current))ShowIndexProgress(message);});}
+            catch(InvalidOperationException) when(IsDisposed||!IsHandleCreated){}
+        };
+        try
+        {
+            await Task.Run(()=>
+            {
+                using var worker=new Library(current.Root,current.CachePath);
+                try{worker.DeleteRecords(selected,progress:progress);}
+                finally{result=(worker.Issues.ToArray(),worker.RecordIssues);}
+            }).ConfigureAwait(false);
+        }
+        catch(Exception ex){failure=ex;}
+        await this.InvokeAsync(()=>
+        {
+            acceptProgress=false;
+            if(result is {} snapshot){current.ResetSearchCache();current.Issues.Clear();current.Issues.AddRange(snapshot.Issues);current.RecordIssues=snapshot.Records;}
+            busy=false;interactionDepth--;work.Enabled=tools.Enabled=true;timer.Start();
+            if(failure==null)checks.Clear();RunSearch();
+            if(failure!=null){SetResultsStatus("Deletion did not finish: "+failure.Message);MessageBox.Show(this,failure.Message,"Delete records",MessageBoxButtons.OK,MessageBoxIcon.Error);return;}
+            if(!lastListUpdateSucceeded){status.Text="Deletion completed; Refresh is needed to update the list. "+status.Text;return;}
+            SetResultsStatus($"Deleted {selected.Length:N0} records."+(current.Issues.Any(issue=>issue.StartsWith("Deletion cleanup pending:"))?" Windows or syncing still has some files open; cleanup will retry. See Issues.":""));
+        });
     }
     void ShowIssues()
     {
@@ -420,7 +474,7 @@ public sealed partial class MainForm : TrackerForm
     void ShowHelp()
     {
         using var dialog=new TrackerForm{Text="Tracker help",Width=900,Height=700,StartPosition=FormStartPosition.CenterParent};
-        string intro="Use the Library menu to create a new library, open an existing library or show its folder. The index and view preferences travel with the selected library.\r\n\r\nNew attachments use category/YYYYMMDD folders and Title_Author_Year filenames. Exports contain attachments only.\r\n\r\nKeyword entry: commas mean AND; separate entries mean OR. The Filter narrows an Active Folder using AND. Hover over keywords for examples. Folder paths organize the tree; branches use their own keyword rows.\r\n\r\nDocuments remembers its Active Folder or all-contents mode across tab switches and restarts. Each category remembers its Filter text.\r\n\r\nResults: Enter opens, Space checks, Ctrl+A checks visible results, Ctrl+Shift+A unchecks them. Ctrl+F focuses Filter, Ctrl+Enter applies it, and F6 toggles the remembered Documents folder filter.\r\n\r\nIssue row colors: red = unreadable metadata (last indexed details), pink = attachment unavailable. Hover any cell for all problems and recovery hints. Refresh (F5) after repairing files.\r\n\r\nClose Tracker and let Dropbox finish syncing before switching computers.\r\n\r\nBUTTON SHORTCUTS\r\n\r\n";
+        string intro="Use the Library menu to create a new library, open an existing library or show its folder. The index and view preferences travel with the selected library.\r\n\r\nNew attachments use category/YYYYMMDD folders and Title_Author_Year filenames. Exports contain attachments only.\r\n\r\nKeyword entry: commas mean AND; separate entries mean OR. The Filter narrows an Active Folder using AND. Hover over keywords for examples. Folder paths organize the tree; branches use their own keyword rows.\r\n\r\nDocuments remembers its Active Folder or all-contents mode across tab switches and restarts. Each category remembers its Filter text.\r\n\r\nResults: Enter opens, Space checks, Ctrl+A checks visible results, Ctrl+Shift+A unchecks them. Ctrl+F focuses Filter, Ctrl+Enter applies it, and F6 toggles the remembered Documents folder filter.\r\n\r\nAttachment copying: check files of any type, drag a checked row (not its checkbox), and release over the destination. Confirm the generic file count and total size prompt at drop time. No confirmation is shown merely for starting a drag. Only checked visible attachments are included; originals and Tracker metadata stay in the library. Destination file-type limits still apply. Esc cancels the drag. Column headers can be dragged to reorder; personalization is saved for each category.\r\n\r\nIssue row colors: red = unreadable metadata (last indexed details), pink = attachment unavailable. Hover any cell for all problems and recovery hints. Refresh (F5) after repairing files.\r\n\r\nClose Tracker and let Dropbox finish syncing before switching computers.\r\n\r\nBUTTON SHORTCUTS\r\n\r\n";
         dialog.Controls.Add(new TextBox{Dock=DockStyle.Fill,Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,Text=intro+shortcuts.Guide()});
         var close=new Button{Dock=DockStyle.Bottom,Height=34,DialogResult=DialogResult.Cancel};dialog.Controls.Add(close);using var keys=new ShortcutHints();keys.Register(close,"Close",Keys.Escape,"Close the help window");dialog.CancelButton=close;dialog.ShowDialog(this);
     }
@@ -432,7 +486,7 @@ public sealed partial class MainForm : TrackerForm
     }
     protected override void Dispose(bool disposing)
     {
-        if(disposing){lifetime.Cancel();watcher?.Dispose();timer.Stop();timer.Dispose();hints.Dispose();shortcuts.Dispose();library?.Dispose();tree.ImageList?.Dispose();}
+        if(disposing){lifetime.Cancel();watcher?.Dispose();timer.Stop();timer.Dispose();pdfCopyMenu.Dispose();hints.Dispose();shortcuts.Dispose();library?.Dispose();tree.ImageList?.Dispose();}
         base.Dispose(disposing);
     }
     internal void RenderTestPreview(string root,string cache,string output,Action<bool,string> check)

@@ -30,7 +30,7 @@ public sealed partial class Library
     {
         recordCache.Clear();visibleSources.Clear();recordLru.Clear();gramCounts.Clear();searchResults.Clear();searchOrder.Clear();cachedCounts=null;recordBytes=0;searchRevision++;
     }
-    void ResetSearchCache(){ClearSearchCache();dataVersion=recordVersion="";}
+    internal void ResetSearchCache(){ClearSearchCache();dataVersion=recordVersion="";}
     Dictionary<string,int> CachedCounts()
     {
         CheckSearchCache();cachedCounts??=db.Query("SELECT category,count(*) FROM records GROUP BY category").ToDictionary(row=>row[0],row=>int.Parse(row[1]));

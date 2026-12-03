@@ -16,12 +16,42 @@ internal static class SelfTests
         {
             TrackerTempTests.Run(scratch,Check);JsonOnlyTests.Run(scratch,Check);
             BuildIntegrityTests.Run(scratch,Check);
+            if(args.Contains("--maintenance-only"))
+            {
+                ApplicationConfiguration.Initialize();MaintenanceTests.Run(scratch,report,Check,log);ModernizationTests.Run(scratch,Check);
+                log.Add($"SUCCESS: {checks} maintenance checks passed.");File.WriteAllLines(report,log);return 0;
+            }
+            if(args.Contains("--native-large-copy-only"))
+            {
+                ApplicationConfiguration.Initialize();using(var main=new MainForm(null))main.VerifyNativePdfCopy(scratch,Check,large:true);
+                log.Add($"SUCCESS: {checks} large-file native checks passed.");File.WriteAllLines(report,log);return 0;
+            }
+            if(args.Contains("--native-pdf-copy-only")||args.Contains("--native-pdf-explorer-only")||args.Contains("--native-cabinet-explorer-only"))
+            {
+                ApplicationConfiguration.Initialize();using(var main=new MainForm(null))main.VerifyNativePdfCopy(scratch,Check,args.Contains("--native-pdf-explorer-only")||args.Contains("--native-cabinet-explorer-only"),args.Contains("--native-cabinet-explorer-only"));
+                log.Add($"SUCCESS: {checks} native PDF-copy checks passed.");File.WriteAllLines(report,log);return 0;
+            }
+            if(args.Contains("--header-check-only"))
+            {
+                ApplicationConfiguration.Initialize();using(var main=new MainForm(null))main.VerifyResultCheckHeader(scratch,report,Check);
+                log.Add($"SUCCESS: {checks} header-checkbox checks passed.");File.WriteAllLines(report,log);return 0;
+            }
+            if(args.Contains("--version-only"))
+            {
+                ApplicationConfiguration.Initialize();VersionTests.Run(scratch,report,Check);ColumnOrderTests.Run(scratch,Check);
+                log.Add($"SUCCESS: {checks} version checks passed.");File.WriteAllLines(report,log);return 0;
+            }
+            if(args.Contains("--pdf-copy-only"))
+            {
+                ApplicationConfiguration.Initialize();PdfCopyTests.Run(scratch,Check);
+                log.Add($"SUCCESS: {checks} PDF-copy checks passed.");File.WriteAllLines(report,log);return 0;
+            }
             if(args.Contains("--interface-only"))
             {
                 ApplicationConfiguration.Initialize();AdditionUndoTests.Run(scratch,report,Check);SettingsTests.Run(scratch,report,Check);IndexReuseTests.Run(scratch,Check);SourceBrowserTests.Run(scratch,Check);MetadataRecordPolicyTests.Run(scratch,Check);
                 DroppedDocumentsTests.Run(scratch,report,Check);
                 CabinetImportTests.Run(scratch,report,Check);
-                ModernizationTests.Run(scratch,Check);
+                ModernizationTests.Run(scratch,Check);using(var header=new MainForm(null))header.VerifyResultCheckHeader(scratch,report,Check);PdfCopyTests.Run(scratch,Check);VersionTests.Run(scratch,report,Check);ColumnOrderTests.Run(scratch,Check);
                 string root=LibraryLocation.CreateNew(scratch,"Interface fixtures");using(var fixtures=new Library(root))fixtures.Add(new Record{Title="Interface fixture",Details="MIMO radio"},null,"fixture");
                 JsonIO.Write(FolderMap.FilePath(root),new FolderMap{Roots=[new FolderNode{Title="Projects",Expanded=true,Keywords=["MIMO"]}]});
                 using(var main=new MainForm(null)){main.RenderTestPreview(root,Path.Combine(root,Library.IndexFilename),Path.Combine(Path.GetDirectoryName(report)!,"interface-preview.png"),Check);main.VerifyPortableClose(Check);}
@@ -88,7 +118,7 @@ internal static class SelfTests
             Check(map.Roots[0].Expanded&&map.Roots[0].KeywordsExpanded&&map.Roots[0].Children[0].Expanded&&map.Roots[1].Expanded,"Expansion imports account for keyword groups and keyword leaves");
             Reject(()=>FolderMap.Parse("<L1>\nOrphan\n0\n</L1>\nend"),"Orphan map branches rejected");
             Reject(()=>FolderMap.Parse("<L0>\nRoot\n0\n</L0>"),"Truncated map rejected");
-            string samples=args.SkipWhile(x=>x!="--samples").Skip(1).FirstOrDefault()??Path.Combine(Environment.CurrentDirectory,"example-library");
+            string samples=args.SkipWhile(x=>x!="--samples").Skip(1).FirstOrDefault()??Path.Combine(Environment.CurrentDirectory,"code_v3","test-fixtures","v2-converted");
             string libraryPath=Path.Combine(scratch,"library");Directory.CreateDirectory(libraryPath);
             int expected=0,files=0;var sourceHashes=new Dictionary<string,string>();
             if(Directory.Exists(samples))
@@ -157,6 +187,8 @@ internal static class SelfTests
             // Instantiate and lay out the actual forms to catch splitter, docking, icon and control construction errors.
             ApplicationConfiguration.Initialize();AdditionUndoTests.Run(scratch,report,Check);SettingsTests.Run(scratch,report,Check);using(var main=new MainForm(null)){main.RenderTestPreview(libraryPath,Path.Combine(scratch,"index.sqlite"),Path.Combine(Path.GetDirectoryName(report)!,"preview.png"),Check);Check(main.Controls.Count>0,"Main window renders with data and legacy icons");main.VerifyPortableClose(Check);}
             SourceBrowserTests.Run(scratch,Check);
+            MaintenanceTests.Run(scratch,report,Check,log);using(var header=new MainForm(null))header.VerifyResultCheckHeader(scratch,report,Check);PdfCopyTests.Run(scratch,Check);
+            VersionTests.Run(scratch,report,Check);ColumnOrderTests.Run(scratch,Check);
             string performanceLibrary=SearchPerformanceTests.Run(scratch,Check,log);
             using(var performance=new MainForm(null))performance.VerifyLargeLibraryViews(performanceLibrary,Check,log);
             using(var editor=new RecordEditor(new Record{Title="Publication title",Author="Author",Venue="Venue",Year="2026",Source="Internet",Details="Keywords and review notes",Score="85",Review="3"}))

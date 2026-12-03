@@ -49,11 +49,11 @@ internal sealed class RecordFields : UserControl
         var browse=new Button{Text="Browse…",Dock=DockStyle.Fill,Visible=chooseAttachment&&showBrowse};fileRow.Controls.Add(location,0,0);fileRow.Controls.Add(browse,1,0);table.Controls.Add(fileRow,1,attachmentRow);
         browse.Click+=(_,_)=>{using var picker=new OpenFileDialog();if(picker.ShowDialog(this)!=DialogResult.OK)return;SelectAttachment(picker.FileName);};
         shortcuts.Register(browse,"Browse…",Keys.Alt|Keys.B,"Choose an attachment for this record");
-        int autofillRow=table.RowCount++;table.RowStyles.Add(new(SizeType.Absolute,60));
-        var autofillPanel=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=2,Margin=Padding.Empty};
+        int autofillRow=table.RowCount++;table.RowStyles.Add(new(SizeType.Absolute,textOnly?0:60));
+        var autofillPanel=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=2,Margin=Padding.Empty,Visible=!textOnly};
         autofillPanel.RowStyles.Add(new(SizeType.Absolute,26));autofillPanel.RowStyles.Add(new(SizeType.Percent,100));
         autofillPanel.Controls.Add(autofill);autofillPanel.Controls.Add(autofillStatus);table.Controls.Add(autofillPanel,1,autofillRow);
-        autofill.Enabled=chooseAttachment||selectedFile!=null||Value.MetadataPath.Length>0;
+        autofill.Enabled=!textOnly&&(chooseAttachment||selectedFile!=null||Value.MetadataPath.Length>0);
         autofill.AccessibleDescription="Toggle local autofill (Alt+F). PDF title/author and text from max(1, min(10, page count - 2)) initial pages; complete TXT/MD text. Details / keywords has no application character cap. Manually edited fields are kept. Existing records fill empty fields only. Unchecking cancels pending autofill and keeps already filled text.";
         autofillHints.SetToolTip(autofill,autofill.AccessibleDescription);
         shortcuts.Add(Keys.Alt|Keys.F,()=>{if(autofill.Enabled)autofill.Checked=!autofill.Checked;});

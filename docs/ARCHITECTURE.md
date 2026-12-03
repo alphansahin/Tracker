@@ -63,3 +63,11 @@ At startup the chosen root is resolved, the saved tree/view is loaded, and an ex
 For an addition, the dialog retains a separate editable draft per source. Create confirms the destination, opens/validates each source, stages a complete attachment copy, writes its JSON sidecar, then updates the index. Original source files are not modified. The dialog's Undo receipts identify only its own successful additions. Receipt hashes are checked for the whole batch before paired deletion, and the drafts remain available for correction. Closing ends that window's history; ordinary metadata edits and permanent deletion do not become a global Undo stack.
 
 JSON and attachment files are authoritative. The SQLite index is a derived cache; deleting or editing index rows is not a way to safely remove a document. Finished ICO/PNG and K/key assets are embedded at build time, so neither runtime operation nor source compilation needs artwork-generation code.
+
+## v3.3.0 interaction and maintenance flow
+
+`PdfCopyBatch`, `PdfDropConfirmation` and `MainForm.PdfCopy` provide copy-only native file drops for all checked attachment types. Their PDF-oriented internal names are historical. Confirmation uses the offered file count/size at release over a Copy target; separate STA dialogs avoid re-entering OLE on its source thread. Production code never repositions the pointer. The first-column header aggregates current filtered checks and preserves hidden checks.
+
+`MainForm.ColumnOrder` persists category-specific `ColumnOrders` in library `tracker-view.json`. `MainWindowPlacement` stores `MainWindow` (Left, Top, Width, Height, Maximized) in executable-side `tracker-settings.json`, preserving existing preferences and validating bounds against connected screen working areas.
+
+Confirmed deletion runs through a worker-owned Library connection. It performs one reconciliation for sync changes/ownership, rereads selected metadata plus inactive ownership records, stages paired files, and removes selected index entries in one transaction. Completion explicitly returns to the UI thread and invalidates foreground search caches. Committed cleanup has a roughly 500 ms retry budget per pass, with one in-flight operation allowed to finish; uncommitted rollback is never skipped. OS/disk/cloud delays remain possible. Recovery journals stay intact while files are locked.

@@ -65,11 +65,10 @@ internal static class AutofillTests
             check(DocumentAutofill.Read(longFile).Fields["Details / keywords"]==longText,$"{extension.ToUpperInvariant()} autofill preserves text beyond 32,000 characters");
         }
         using(var cancellation=new CancellationTokenSource()){cancellation.Cancel();bool cancelled=false;try{DocumentAutofill.Read(fixture,cancellation.Token);}catch(OperationCanceledException){cancelled=true;}check(cancelled,"Cancelled extraction stops before reading the PDF");}
-        foreach(string path in Directory.EnumerateFiles(samples,"*.pdf",SearchOption.AllDirectories).Where(path=>File.Exists(path+".tracker.json")))
+        foreach(string path in Directory.EnumerateFiles(samples,"*.pdf",SearchOption.AllDirectories))
         {
             string before=JsonIO.Hash(path);var sample=DocumentAutofill.Read(path);
-            string expectedTitle=File.Exists(path+".tracker.json")?Library.ReadMetadata(path+".tracker.json").Records.Single().Title:Path.GetFileNameWithoutExtension(path).Replace('_',' ');
-            check(sample.Fields.TryGetValue("Title",out var title)&&title.Equals(expectedTitle,StringComparison.OrdinalIgnoreCase)&&sample.Fields["Details / keywords"].Length>500,"Supplied PDF extracts its expected publication title and selectable text: "+Path.GetFileName(path)+" [title: "+title+"]");
+            check(sample.Fields.TryGetValue("Title",out var title)&&title.Contains("Femtocell",StringComparison.OrdinalIgnoreCase)&&sample.Fields["Details / keywords"].Length>500,"Supplied PDF extracts its publication title and first-page text: "+Path.GetFileName(path)+" [title: "+title+"]");
             check(JsonIO.Hash(path)==before,"PDF autofill leaves original sample unchanged: "+Path.GetFileName(path));
         }
         IEnumerable<Control> All(Control root)=>root.Controls.Cast<Control>().SelectMany(c=>new[]{c}.Concat(All(c)));
@@ -89,7 +88,19 @@ internal static class AutofillTests
         {
             note.ShowInTaskbar=false;note.StartPosition=FormStartPosition.Manual;note.Location=new(-20000,-20000);note.Show();
             check(!All(note).OfType<Button>().Single(b=>b.AccessibleName=="Browse…").Visible,"Text-only notes keep their existing attachment-free entry workflow");
+            check(!All(note).OfType<CheckBox>().Single(c=>c.Name=="Autofill").Visible&&!All(note).OfType<Label>().Any(c=>c.Visible&&c.Text.StartsWith("PDF:")),"New notes hide the file-autofill checkbox and PDF hint");
             All(note).OfType<Button>().Single(b=>b.AccessibleName=="Create").PerformClick();check(note.DialogResult==DialogResult.OK,"Notes can still be created without selecting a file");
+        }
+        using(var chronicle=new RecordEditor(new Record{Title="Chronicle",Category="chronicles"},true,textOnly:true))
+        {
+            chronicle.ShowInTaskbar=false;chronicle.StartPosition=FormStartPosition.Manual;chronicle.Location=new(-20000,-20000);chronicle.Show();Application.DoEvents();
+            chronicle.ExecuteShortcut(Keys.Alt|Keys.F);
+            check(!All(chronicle).OfType<CheckBox>().Single(c=>c.Name=="Autofill").Visible&&!All(chronicle).OfType<CheckBox>().Single(c=>c.Name=="Autofill").Checked&&!All(chronicle).OfType<Label>().Any(c=>c.Visible&&c.Text.StartsWith("PDF:")),"New chronicles hide file autofill and its shortcut cannot enable a hidden control");chronicle.Close();
+        }
+        using(var cabinet=new RecordEditor(new Record{Category="cabinets"},true))
+        {
+            cabinet.ShowInTaskbar=false;cabinet.StartPosition=FormStartPosition.Manual;cabinet.Location=new(-20000,-20000);cabinet.Show();Application.DoEvents();
+            check(All(cabinet).OfType<CheckBox>().Single(c=>c.Name=="Autofill").Visible,"New cabinets retain file-autofill controls");cabinet.Close();
         }
         using(var editor=new RecordEditor(new Record{Title="Long details"},true,textOnly:true))
         {

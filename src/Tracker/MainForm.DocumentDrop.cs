@@ -2,7 +2,7 @@ namespace Tracker;
 
 public sealed partial class MainForm
 {
-    bool CanAcceptDocuments(ResultsGrid view,IDataObject? data)=>ReferenceEquals(view,grid)&&(Category is "documents" or "cabinets")&&library!=null&&!busy&&!refreshing&&data?.GetDataPresent(DataFormats.FileDrop)==true;
+    bool CanAcceptDocuments(ResultsGrid view,IDataObject? data)=>!outgoingPdfDrag&&ReferenceEquals(view,grid)&&(Category is "documents" or "cabinets")&&library!=null&&!busy&&!refreshing&&data?.GetDataPresent(DataFormats.FileDrop)==true;
     DragDropEffects DocumentDropEffect(ResultsGrid view,IDataObject? data,DragDropEffects allowed)=>CanAcceptDocuments(view,data)&&(allowed&DragDropEffects.Copy)!=0?DragDropEffects.Copy:DragDropEffects.None;
     void ConfigureDocumentDrop(ResultsGrid view)
     {

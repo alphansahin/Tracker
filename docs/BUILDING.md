@@ -64,3 +64,9 @@ Rebuilding changes the compilation date and executable hash. Always package the 
 ## 6. Understand or change the code
 
 See [architecture](ARCHITECTURE.md) for the source/component map and data flow, [licensing](LICENSING.md) for noncommercial terms. The public repository includes finished documentation and screenshots; private icon-rendering and screenshot-capture tools are not needed to compile or run Tracker.
+
+## Version and release checks
+
+`src/Tracker/Version.props` sets the complete v3.x.x application/Windows version. Update it for a future release, rebuild, test the final stamped executable, refresh the manual and run the package script. The current portable download is v3.3.0. Revision details are consolidated in the README under that version; development-only intermediate versions are not separate public downloads.
+
+The v3.3.0 distributed executable passed 674 full regression checks, 77 focused maintenance/recovery checks and 46 version/personalization checks. Rebuilding changes its compile timestamp and whole-file hash. Native Explorer interaction and real browser-account acceptance are distinct from ordinary unattended regression checks.

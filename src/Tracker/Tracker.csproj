@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="Version.props" />
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net9.0-windows</TargetFramework>
@@ -8,10 +9,11 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>branding\Tracker.ico</ApplicationIcon>
     <AssemblyName>Tracker</AssemblyName>
-    <AssemblyTitle>Tracker V3</AssemblyTitle>
-    <Product>Tracker V3</Product>
+    <DefaultItemExcludes>$(DefaultItemExcludes);github-release\**;github-work\**;github-publish\**;documentation\**;handoff\**</DefaultItemExcludes>
+    <AssemblyTitle>Tracker v$(Version)</AssemblyTitle>
+    <Product>Tracker v$(Version)</Product>
   </PropertyGroup>
-
+  <ItemGroup><Compile Remove="branding\source\**\*.cs;design-previews\**\*.cs" /></ItemGroup>
   <ItemGroup><AssemblyMetadata Include="BuildUtc" Value="$([System.DateTime]::UtcNow.ToString('O'))" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="icons\K.bmp;icons\LK.bmp" />
     <EmbeddedResource Include="branding\Tracker.ico" LogicalName="Tracker.AppIcon" />
@@ -22,5 +24,8 @@
   </ItemGroup>
   <Target Name="StampTrackerIntegrity" AfterTargets="Publish" Condition="'$(PublishSingleFile)' == 'true' And '$(RuntimeIdentifier)' != ''">
     <Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\Stamp-Integrity.ps1&quot; -Executable &quot;$(PublishDir)Tracker.exe&quot;" />
+  </Target>
+  <Target Name="ValidateTrackerVersion" BeforeTargets="PrepareForBuild">
+    <Error Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(Version)', '^3\.[0-9]+\.[0-9]+$'))" Text="Tracker development versions must use numeric v3.x.x in Version.props." />
   </Target>
 </Project>

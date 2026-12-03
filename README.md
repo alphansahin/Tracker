@@ -14,7 +14,7 @@ This new version has a much more stable database, supports indexing, and require
 
 Originally created by **Alphan Sahin**, developed and improved with assistance from **OpenAI Codex**. Source-available under PolyForm Noncommercial 1.0.0.
 
-**[Download Tracker V3 for Windows x64](downloads/Tracker-V3-win-x64.zip?raw=1)** · [Checksums](downloads/SHA256SUMS.txt) · [PDF manual](docs/Tracker-V3-User-Manual.pdf)
+**[Download Tracker v3.3.0 for Windows x64](downloads/Tracker-V3-win-x64.zip?raw=1)** · [Checksums](downloads/SHA256SUMS.txt) · [PDF manual](docs/Tracker-V3-User-Manual.pdf)
 
 ## Quick start
 
@@ -22,7 +22,7 @@ Originally created by **Alphan Sahin**, developed and improved with assistance f
 2. Use the adjacent `library` folder, or choose **Library > New library** or **Open existing library** to use another location. To try the [example library](example-library/), copy it to a writable location and open that copy.
 3. Choose **New document**, select a source file and complete its details. Optional PDF autofill copies the first `max(1, min(10, page count - 2))` pages: at least one page and at most ten, leaving the last two pages out when possible. Choose **Create** and confirm.
 4. Keep the addition window open to try **Undo addition (Ctrl+Alt+Z)**. It reverses the latest addition or batch while preserving your original source files and drafts. Closing the window keeps completed additions and clears the Undo history.
-5. Select a result to read its details, or double-click it to open its attachment. Use the checkboxes to select records for export or deletion.
+5. Select a result to read its details, or double-click it to open its attachment. Use the checkboxes to select records for copying, export or deletion. The header checkbox selects or clears the entire current filtered list.
 6. To try **Active Folders**, add keyword rules such as `radio, network` for AND or `radio; MIMO` for OR. Note the different punctuation for AND and OR conditions. Select an **Active Folder** to apply its saved keyword rules; the content **Filter** further narrows those results using AND. The live filter above the tree finds folder names and, optionally, keywords.
 7. Use **Settings** to manage your default author, check library health, locate files and view About information. **Refresh** updates the index, and **Issues** explains detected problems.
 
@@ -34,11 +34,26 @@ Originally created by **Alphan Sahin**, developed and improved with assistance f
 
 - Add files individually, in bulk or by drag and drop; autofill details from PDFs locally and undo additions while the window remains open, without a fixed batch limit.
 - Find content using Active Folders, independent AND/OR filters and fast indexed metadata search; retain each category’s view.
-- Create notes, chronicles and audio recordings; export attachments and permanently delete records together with their attachments.
-- Move libraries between computers using relative paths, identify issues through highlights, follow progress and locate JSON files through Settings.
+- Create notes, chronicles and audio recordings; copy checked attachments by dragging them to a Windows folder or compatible browser drop area, or export them through a folder picker.
+- Move libraries between computers using relative paths, identify issues through highlights, follow progress and locate JSON files through Settings. Delete records and their attachments with background progress and recovery from temporary file locks.
 - Use the same library across computers through Dropbox or similar folder-sync apps, even when the library’s folder path differs between computers.
 
 Tracker V3 reads JSON metadata.
+
+## Revision details
+
+### v3.3.0 — 3 December 2026
+
+This update combines the latest improvements into one version:
+
+- **Copy checked attachments by dragging:** drag any attachment type from Documents or Cabinets to a Windows folder or compatible browser attachment/upload area. Confirm the number of files and total size after releasing over a supported target. Copying preserves library originals, avoids the confirmation freeze and leaves the mouse pointer alone throughout the transfer. Windows Explorer is verified; signed-in Outlook and reMarkable uploads in Chrome still depend on the destination and require manual verification.
+- **Select and personalize results:** the header checkbox checks or clears every result in the current filtered list, including rows below the viewport, while preserving hidden checks. Reorder columns by dragging their headers; each category remembers its order. Defaults begin with Date, Author, Title, Year, Venue, Status, Source and Score.
+- **Keep deletion responsive and sync-aware:** delete in the background with progress, retain one safety scan and update only the removed index entries. Temporary Dropbox-style locks preserve recovery journals for later cleanup; interrupted uncommitted operations restore paired files. Temporary work uses Tracker-owned user TEMP storage where possible.
+- **Restore the workspace safely:** remember the main window size, position and maximized state. Fit oversized or partly hidden windows to available screens; recover positions from disconnected monitors while retaining valid multi-monitor layouts.
+- **Simplify forms and export:** hide irrelevant PDF-autofill controls for notes and chronicles, keep them for documents and cabinets, and use a standard export folder picker without an extra description. Improve status text, UI callback handling and complete version identification.
+- **Refresh the illustrated manual:** cover copying, selection, column layouts, deletion recovery and window preferences with current, proportionally sized screenshots.
+
+The packaged executable passed 674 full regression checks, plus 77 focused maintenance/recovery checks and 46 version/personalization checks using disposable data. File-lock checks simulate sync contention; they do not certify simultaneous editing from multiple Dropbox clients. Close Tracker and let syncing finish before using the library on another computer.
 
 ## Documentation
 
@@ -58,7 +73,7 @@ pwsh -File src/scripts/Build-Release.ps1
 pwsh -File src/scripts/Test.ps1 -InterfaceOnly
 ```
 
-The portable output is `dist/win-x64/`. See [build instructions](docs/BUILDING.md) for the complete workflow.
+The source version is set in `src/Tracker/Version.props`. The portable output is `dist/win-x64/`. See [build instructions](docs/BUILDING.md) for the complete workflow.
 
 ## License
 

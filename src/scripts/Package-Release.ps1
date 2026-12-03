@@ -1,4 +1,4 @@
-$ErrorActionPreference='Stop'
+﻿$ErrorActionPreference='Stop'
 $repo=Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $dist=Join-Path $repo 'dist\win-x64'
 $release=Join-Path $repo 'release-assets'
@@ -29,7 +29,7 @@ $publicRoots=@('src','docs','example-library','.github','downloads')
 $sourceFiles=@(Get-ChildItem -LiteralPath $repo -File | Where-Object {$_.Name -ne 'SOURCE-MANIFEST.sha256' -and $_.Name -ne 'manual-capture-error.txt'})
 foreach($directory in $publicRoots){$sourceFiles+=@(Get-ChildItem -LiteralPath (Join-Path $repo $directory) -File -Recurse | Where-Object {
  $relative=[IO.Path]::GetRelativePath($repo,$_.FullName).Replace('\','/')
- $relative -notmatch '(^|/)(bin|obj|publish|portable|__pycache__)/' -and $relative -notmatch 'tracker-index\.sqlite|tracker-settings\.json|\.pyc$|\.json\.bak$'
+ $relative -ne 'downloads/Tracker-V3-win-x64.zip' -and $relative -notmatch '(^|/)(bin|obj|publish|portable|__pycache__)/' -and $relative -notmatch 'tracker-index\.sqlite|tracker-settings\.json|\.pyc$|\.json\.bak$'
 })}
 $sourceFiles=@($sourceFiles | Sort-Object FullName -Unique)
 Write-Zip (Join-Path $release 'Tracker-V3-source.zip') $repo $sourceFiles

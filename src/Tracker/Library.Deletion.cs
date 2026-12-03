@@ -68,6 +68,7 @@ public sealed partial class Library
     }
     void RecoverPendingDeletions()
     {
+        var cleanupClock=System.Diagnostics.Stopwatch.StartNew();
         foreach(string cleanupRoot in new[]{DeletionCleanupRoot})
         {
         try
@@ -83,6 +84,7 @@ public sealed partial class Library
                     var info=new DirectoryInfo(local);if(SkipTraversalLink(info.Attributes,info.LinkTarget))throw new IOException("Linked local cleanup folders are not supported.");
                     if(!Directory.EnumerateFileSystemEntries(local).Any()){Directory.Delete(local);continue;}
                     if(!JsonIO.Read<DeleteOperation>(Path.Combine(local,"operation.json")).Committed)throw new IOException("Uncommitted files were retained for review.");
+                    if(cleanupClock.ElapsedMilliseconds>500){Issues.Add("Deletion cleanup pending: temporary files will be retried: "+local);continue;}
                     RemoveDeleteDirectory(local);
                 }
                 catch(Exception ex){Issues.Add("Deletion cleanup pending: committed temporary files will be retried during Refresh and background checks: "+local+": "+ex.Message);}
@@ -104,6 +106,7 @@ public sealed partial class Library
                 var operation=JsonIO.Read<DeleteOperation>(Path.Combine(directory,"operation.json"));
                 if(operation.Committed)
                 {
+                    if(cleanupClock.ElapsedMilliseconds>500){Issues.Add("Deletion cleanup pending: staged files will be retried: "+directory);continue;}
                     try{FinishCommittedDeletion(directory);}
                     catch(Exception ex)when(ex is IOException or UnauthorizedAccessException){Issues.Add("Deletion cleanup pending: records are deleted; Windows or a sync application is still using staged files. Tracker retries during Refresh and background checks: "+directory+": "+ex.Message);}
                 }
@@ -113,19 +116,39 @@ public sealed partial class Library
         }
     }
     internal void CleanupTemporaryDeletions()=>RecoverPendingDeletions();
-    public void DeleteRecords(IReadOnlyCollection<Record> selected,bool permanent=true)
+    internal int LastDeletionMetadataReads {get;private set;}
+    public void DeleteRecords(IReadOnlyCollection<Record> selected,bool permanent=true,Action<string>? progress=null)
     {
         if(!permanent)throw new InvalidOperationException("New deletions permanently remove metadata and attachments; records are no longer hidden in Tracker trash.");
-        if(selected.Count==0)return;Refresh();
+        LastDeletionMetadataReads=0;if(selected.Count==0)return;
+        var reporter=new IndexProgressReporter(progress);reporter.Report("Checking library before deletion",force:true);
+        // One safety refresh reconciles Dropbox changes and independent ownership.
+        // Do not then deserialize the entire library a second time.
+        Refresh(progress==null?null:message=>progress("Deletion check: "+message));
+        if(Issues.Any(issue=>issue.Contains(".tracker.json:",StringComparison.OrdinalIgnoreCase)))throw new IOException("Resolve unreadable record metadata in Issues before deleting records.");
         string Identity(Record record)=>record.MetadataPath.ToUpperInvariant()+"|"+record.Id;
-        var wanted=selected.Select(Identity).ToHashSet(StringComparer.Ordinal);var all=new List<Record>();
-        foreach(string category in Categories)
+        var wanted=selected.Select(Identity).ToHashSet(StringComparer.Ordinal);var current=new List<Record>();
+        var selectedPaths=selected.Select(record=>Path.GetFullPath(record.MetadataPath)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        foreach(string path in selectedPaths)
         {
-            string folder=Path.Combine(Root,category);if(!Directory.Exists(folder))continue;
-            foreach(string path in EnumerateLibraryFiles(folder,default).Where(path=>path.EndsWith(".tracker.json",StringComparison.OrdinalIgnoreCase)))all.AddRange(ReadMetadata(path).Records.Where(record=>!record.PermanentlyDeleted));
+            _=SafeFiles.Resolve(Root,Relative(path));LastDeletionMetadataReads++;
+            current.AddRange(ReadMetadata(path).Records.Where(record=>!record.PermanentlyDeleted&&wanted.Contains(Identity(record))));
         }
-        var current=all.Where(record=>wanted.Contains(Identity(record))).ToArray();if(current.Length!=wanted.Count)throw new IOException("A selected record changed or disappeared. Refresh and try again.");
-        var shared=current.FirstOrDefault(record=>all.Any(other=>!wanted.Contains(Identity(other))&&other.AttachmentPath.Equals(record.AttachmentPath,StringComparison.OrdinalIgnoreCase)));
+        if(current.Count!=wanted.Count)throw new IOException("A selected record changed or disappeared. Refresh and try again.");
+        var owners=new Dictionary<string,List<string>>(StringComparer.OrdinalIgnoreCase);
+        void Owner(string path,string identity){if(!owners.TryGetValue(path,out var list))owners[path]=list=[];list.Add(identity);}
+        foreach(var reference in attachmentReferences)
+        {
+            string metadata=SafeFiles.Resolve(Root,reference.Metadata);
+            Owner(SafeFiles.Resolve(Path.GetDirectoryName(metadata)!,reference.Attachment),metadata.ToUpperInvariant()+"|"+reference.Id);
+        }
+        // Hidden records have no active index rows. Retain their ownership guard.
+        foreach(var row in db.Read("SELECT path FROM files WHERE NOT EXISTS(SELECT 1 FROM records WHERE records.path=files.path)"))
+        {
+            LastDeletionMetadataReads++;
+            foreach(var record in ReadMetadata(SafeFiles.Resolve(Root,row[0])).Records.Where(record=>!record.PermanentlyDeleted))Owner(record.AttachmentPath,Identity(record));
+        }
+        var shared=current.FirstOrDefault(record=>owners.TryGetValue(record.AttachmentPath,out var list)&&list.Any(identity=>!wanted.Contains(identity)));
         if(shared!=null)throw new IOException("Deletion stopped: this attachment still has more than one owner. Resolve its indexing issue, then retry: "+shared.AttachmentPath);
         var paths=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach(var record in current)
@@ -141,15 +164,29 @@ public sealed partial class Library
         string directory=Path.Combine(Root,DeletePending,Guid.NewGuid().ToString("N"));Directory.CreateDirectory(directory);string manifest=Path.Combine(directory,"operation.json");JsonIO.Write(manifest,operation,true);
         try
         {
-            foreach(var move in operation.Moves)File.Move(SafeFiles.Resolve(Root,move.Original),SafeFiles.Resolve(directory,move.Staged),false);
+            int moved=0;foreach(var move in operation.Moves){File.Move(SafeFiles.Resolve(Root,move.Original),SafeFiles.Resolve(directory,move.Staged),false);reporter.Report("Staging files for deletion",++moved,operation.Moves.Count);}
             operation.Committed=true;JsonIO.Write(manifest,operation);
         }
         catch
         {
             operation.Committed=false;RollBackDeletion(directory,operation);Refresh();throw;
         }
-        // Refresh attempts committed cleanup. A temporary sync lock is reported in
-        // Issues and retried later, rather than presenting a successful deletion as failure.
-        Refresh();
+        reporter.Report("Updating deleted search entries",0,selectedPaths.Length,force:true);
+        db.Execute("BEGIN IMMEDIATE");
+        try
+        {
+            int removed=0;foreach(string path in selectedPaths){RemoveIndex(Relative(path));reporter.Report("Updating deleted search entries",++removed,selectedPaths.Length);}
+            db.Execute("COMMIT");
+        }
+        catch{db.Execute("ROLLBACK");throw;}
+        finally{ResetSearchCache();}
+        var relativePaths=selectedPaths.Select(Relative).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        attachmentReferences.RemoveAll(reference=>relativePaths.Contains(reference.Metadata));
+        var deletedKeys=current.Select(RecordIssue.Key).ToHashSet(StringComparer.Ordinal);foreach(string key in RecordIssues.Keys.Where(deletedKeys.Contains).ToArray())RecordIssues.Remove(key);
+        var missing=current.Select(record=>"Missing attachment: "+Relative(record.AttachmentPath)).ToHashSet(StringComparer.OrdinalIgnoreCase);Issues.RemoveAll(missing.Contains);
+        reporter.Report("Removing staged files",force:true);
+        try{FinishCommittedDeletion(directory);}
+        catch(Exception ex)when(ex is IOException or UnauthorizedAccessException){Issues.Add("Deletion cleanup pending: records are deleted; Windows or syncing still has staged files open. Refresh will retry: "+directory+": "+ex.Message);}
+        reporter.Report("Deletion complete",selectedPaths.Length,selectedPaths.Length,force:true);
     }
 }

@@ -38,7 +38,7 @@ internal sealed class SettingsDialog : TrackerForm
         using(var imageStream=typeof(SettingsDialog).Assembly.GetManifestResourceStream("Tracker.AboutIcon")!)using(var sourceImage=Image.FromStream(imageStream))aboutImage=new Bitmap(sourceImage);
         var header=new TableLayoutPanel{Dock=DockStyle.Top,Height=160,ColumnCount=2};header.ColumnStyles.Add(new(SizeType.Absolute,155));header.ColumnStyles.Add(new(SizeType.Percent,100));
         header.Controls.Add(new PictureBox{Name="TrackerAboutIcon",Image=aboutImage,Dock=DockStyle.Fill,SizeMode=PictureBoxSizeMode.Zoom,Margin=new(0,0,16,10)});
-        var creditPanel=new Panel{Dock=DockStyle.Fill};creditPanel.Controls.Add(new Label{Dock=DockStyle.Fill,Text=Credits+"\r\n\r\n"+BuildInfo.CompiledText,Padding=new(0,14,0,0)});creditPanel.Controls.Add(new Label{Dock=DockStyle.Top,Height=42,Text="Tracker V3",Font=new Font(Font.FontFamily,16,FontStyle.Bold)});header.Controls.Add(creditPanel);
+        var creditPanel=new Panel{Dock=DockStyle.Fill};creditPanel.Controls.Add(new Label{Dock=DockStyle.Fill,Text=Credits+"\r\n\r\n"+BuildInfo.CompiledText,Padding=new(0,14,0,0)});creditPanel.Controls.Add(new Label{Dock=DockStyle.Top,Height=42,Name="ProductVersion",Text=BuildInfo.DisplayName,Font=new Font(Font.FontFamily,16,FontStyle.Bold)});header.Controls.Add(creditPanel);
         var hash=new TextBox{Name="ExecutableHash",Dock=DockStyle.Bottom,Height=40,ReadOnly=true,Multiline=true,BorderStyle=BorderStyle.None,BackColor=about.BackColor,Text="Full-file SHA-256 (entire executable): calculating…"};creditPanel.Controls.Add(hash);hash.SendToBack();
         locationHints.SetToolTip(hash,"SHA-256 of every byte in Tracker.exe, including its embedded reference. For independent verification use a separate trusted tool and compare with a trusted published checksum.");
         bool hashStarted=false;about.Enter+=async(_,_)=>{if(hashStarted)return;hashStarted=true;string value=await Task.Run(()=>BuildInfo.ExecutableHash);UiThread.Run(this,()=>hash.Text="Full-file SHA-256 (entire executable):\r\n"+value);};
@@ -128,12 +128,12 @@ internal sealed class SettingsDialog : TrackerForm
     internal static IEnumerable<SettingsLocation> Locations(string app,string? root)
     {
         yield return new("Application",app,app,"Portable executable and license files.");
-        yield return new("Tracker settings JSON",LibraryLocation.SettingsPath(app),app,"Default user name and remembered library location. Stored beside Tracker.exe.",true);
+        yield return new("Tracker settings JSON",LibraryLocation.SettingsPath(app),app,"Default user name, remembered library location and MainWindow placement (Left, Top, Width, Height, Maximized). Stored beside Tracker.exe.",true);
         yield return new("Temporary work files",TrackerTemp.Root,TrackerTemp.Root,"Disposable sessions, recordings, same-drive staging and committed-deletion cleanup. No live library data.");
         if(root==null){yield return new("Library files","Select a library to see its locations.",null,"No library is currently selected.");yield break;}
         yield return new("Library",root,root,"The complete portable library. Copy this folder to transfer the library.");
         yield return new("Active Folders tree JSON",FolderMap.FilePath(root),root,"Version and Roots; each folder has Id, Title, Expanded, KeywordsExpanded, Keywords and Children. Stores the hierarchy, keyword rules and saved normal openings.",true);
-        yield return new("View settings JSON",LibraryViewState.FilePath(root),root,"Selected category, Active Folder, content filters and Include keywords preference.",true);
+        yield return new("View settings JSON",LibraryViewState.FilePath(root),root,"Selected category, Active Folder, content filters, Include keywords preference and personalized column orders by category.",true);
         yield return new("Import settings JSON",Path.Combine(root,ImportLocations.Filename),root,"Last source folder used for document and cabinet additions. Created when an import location is remembered.",true);
         foreach(string category in Library.Categories)
             yield return new(char.ToUpper(category[0])+category[1..]+" metadata",Path.Combine(root,category),Path.Combine(root,category),"Open the date folders here to find each attachment's *.tracker.json: title, author, year, details/keywords, review status and relative attachment link.");
