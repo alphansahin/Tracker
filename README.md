@@ -1,4 +1,4 @@
-# Tracker V3
+# Tracker
 
 <img src="docs/images/tracker-icon.png" width="136" alt="Tracker's connected-books icon">
 
