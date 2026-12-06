@@ -1,4 +1,4 @@
-# Download Tracker v3.3.0
+# Download Tracker v3.3.1
 
 **[Download the portable Windows x64 ZIP](Tracker-V3-win-x64.zip?raw=1)**
 

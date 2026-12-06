@@ -19,7 +19,6 @@ public sealed partial class MainForm
         {
             next=new ResultsGrid{Dock=DockStyle.Fill,ReadOnly=false,VirtualMode=true,AllowUserToAddRows=false,AllowUserToDeleteRows=false,AutoGenerateColumns=false,SelectionMode=DataGridViewSelectionMode.FullRowSelect,MultiSelect=true,RowHeadersVisible=false,Visible=false};
             ConfigureResultGrid(next,Category);
-            foreach(DataGridViewColumn column in next.Columns)if(grid.Columns.Contains(column.Name))column.Width=grid.Columns[column.Name]!.Width;
             resultGrids[Category]=next;resultsHost!.Controls.Add(next);resultsHost.Controls.SetChildIndex(next,0);
         }
         if(ReferenceEquals(next,grid))return;
@@ -46,7 +45,9 @@ public sealed partial class MainForm
         view.Columns["Title"]!.ToolTipText="Click to sort. "+PdfCopyHint;
         view.Columns["Issue"]!.ToolTipText="Known metadata and attachment-link problems, or No issue. Click to sort; hover a row for details.";
         ApplyResultColumnOrder(view,savedColumnOrders.GetValueOrDefault(category));
+        ApplyResultColumnWidths(view,savedColumnWidths.GetValueOrDefault(category));
         view.ColumnDisplayIndexChanged+=(_,_)=>ScheduleColumnOrderSave(view);
+        view.ColumnWidthChanged+=(_,_)=>ScheduleColumnWidthSave(view);
         view.CellValueNeeded+=(_,e)=>
         {
             if(e.RowIndex<0||e.RowIndex>=view.Items.Count) return; var r=view.Items[e.RowIndex];

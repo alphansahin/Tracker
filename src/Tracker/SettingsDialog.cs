@@ -133,7 +133,7 @@ internal sealed class SettingsDialog : TrackerForm
         if(root==null){yield return new("Library files","Select a library to see its locations.",null,"No library is currently selected.");yield break;}
         yield return new("Library",root,root,"The complete portable library. Copy this folder to transfer the library.");
         yield return new("Active Folders tree JSON",FolderMap.FilePath(root),root,"Version and Roots; each folder has Id, Title, Expanded, KeywordsExpanded, Keywords and Children. Stores the hierarchy, keyword rules and saved normal openings.",true);
-        yield return new("View settings JSON",LibraryViewState.FilePath(root),root,"Selected category, Active Folder, content filters, Include keywords preference and personalized column orders by category.",true);
+        yield return new("View settings JSON",LibraryViewState.FilePath(root),root,"Selected category, Active Folder, content filters, Include keywords preference and personalized column orders and widths by category.",true);
         yield return new("Import settings JSON",Path.Combine(root,ImportLocations.Filename),root,"Last source folder used for document and cabinet additions. Created when an import location is remembered.",true);
         foreach(string category in Library.Categories)
             yield return new(char.ToUpper(category[0])+category[1..]+" metadata",Path.Combine(root,category),Path.Combine(root,category),"Open the date folders here to find each attachment's *.tracker.json: title, author, year, details/keywords, review status and relative attachment link.");

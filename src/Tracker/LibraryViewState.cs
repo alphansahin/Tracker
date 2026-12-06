@@ -12,6 +12,7 @@ public sealed class LibraryViewState
     public string KeywordText{get;set;}="";
     public Dictionary<string,string> Searches{get;set;}=[];
     public Dictionary<string,List<string>> ColumnOrders{get;set;}=[];
+    public Dictionary<string,Dictionary<string,int>> ColumnWidths{get;set;}=[];
     public static string FilePath(string root)=>Path.Combine(root,"tracker-view.json");
     public static LibraryViewState Load(string root)
     {

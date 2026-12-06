@@ -14,7 +14,7 @@ This new version has a much more stable database, supports indexing, and require
 
 Originally created by **Alphan Sahin**, developed and improved with assistance from **OpenAI Codex**. Source-available under PolyForm Noncommercial 1.0.0.
 
-**[Download Tracker v3.3.0 for Windows x64](downloads/Tracker-V3-win-x64.zip?raw=1)** · [Checksums](downloads/SHA256SUMS.txt) · [PDF manual](docs/Tracker-V3-User-Manual.pdf)
+**[Download Tracker v3.3.1 for Windows x64](downloads/Tracker-V3-win-x64.zip?raw=1)** · [Checksums](downloads/SHA256SUMS.txt) · [PDF manual](docs/Tracker-V3-User-Manual.pdf)
 
 ## Quick start
 
@@ -42,18 +42,19 @@ Tracker V3 reads JSON metadata.
 
 ## Revision details
 
-### v3.3.0 — 3 December 2026
+### v3.3.1 - 6 December 2026
 
-This update combines the latest improvements into one version:
+This version includes the following improvements:
 
+- **Remember column widths:** keep separate widths for Documents, Chronicles and Cabinets in each library. Restore them after reopening or switching categories, alongside the saved column order. Saving waits briefly after resizing stops to reduce writes in Dropbox-synced libraries; older settings use safe defaults.
 - **Copy checked attachments by dragging:** drag any attachment type from Documents or Cabinets to a Windows folder or compatible browser attachment/upload area. Confirm the number of files and total size after releasing over a supported target. Copying preserves library originals, avoids the confirmation freeze and leaves the mouse pointer alone throughout the transfer. Windows Explorer is verified; signed-in Outlook and reMarkable uploads in Chrome still depend on the destination and require manual verification.
 - **Select and personalize results:** the header checkbox checks or clears every result in the current filtered list, including rows below the viewport, while preserving hidden checks. Reorder columns by dragging their headers; each category remembers its order. Defaults begin with Date, Author, Title, Year, Venue, Status, Source and Score.
 - **Keep deletion responsive and sync-aware:** delete in the background with progress, retain one safety scan and update only the removed index entries. Temporary Dropbox-style locks preserve recovery journals for later cleanup; interrupted uncommitted operations restore paired files. Temporary work uses Tracker-owned user TEMP storage where possible.
 - **Restore the workspace safely:** remember the main window size, position and maximized state. Fit oversized or partly hidden windows to available screens; recover positions from disconnected monitors while retaining valid multi-monitor layouts.
 - **Simplify forms and export:** hide irrelevant PDF-autofill controls for notes and chronicles, keep them for documents and cabinets, and use a standard export folder picker without an extra description. Improve status text, UI callback handling and complete version identification.
-- **Refresh the illustrated manual:** cover copying, selection, column layouts, deletion recovery and window preferences with current, proportionally sized screenshots.
+- **Manual:** retain the existing illustrated manual unchanged for this patch; column-width persistence is described above.
 
-The packaged executable passed 674 full regression checks, plus 77 focused maintenance/recovery checks and 46 version/personalization checks using disposable data. File-lock checks simulate sync contention; they do not certify simultaneous editing from multiple Dropbox clients. Close Tracker and let syncing finish before using the library on another computer.
+The final v3.3.1 executable passed 58 focused version/personalization checks. The same column-width implementation also passed 447 interface checks before the version-number correction. Tests use disposable data; the manual is unchanged. File-lock checks simulate sync contention, rather than simultaneous editing from multiple Dropbox clients. Close Tracker and let syncing finish before using the library on another computer.
 
 ## Documentation
 

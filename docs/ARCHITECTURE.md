@@ -71,3 +71,7 @@ JSON and attachment files are authoritative. The SQLite index is a derived cache
 `MainForm.ColumnOrder` persists category-specific `ColumnOrders` in library `tracker-view.json`. `MainWindowPlacement` stores `MainWindow` (Left, Top, Width, Height, Maximized) in executable-side `tracker-settings.json`, preserving existing preferences and validating bounds against connected screen working areas.
 
 Confirmed deletion runs through a worker-owned Library connection. It performs one reconciliation for sync changes/ownership, rereads selected metadata plus inactive ownership records, stages paired files, and removes selected index entries in one transaction. Completion explicitly returns to the UI thread and invalidates foreground search caches. Committed cleanup has a roughly 500 ms retry budget per pass, with one in-flight operation allowed to finish; uncommitted rollback is never skipped. OS/disk/cloud delays remain possible. Recovery journals stay intact while files are locked.
+
+## Column widths (v3.3.1)
+
+`MainForm.ColumnWidths.cs` restores stable-column-name pixel widths independently for each category from `ColumnWidths` in library `tracker-view.json`. Resizing uses a 400 ms one-shot debounce, avoiding per-pixel writes to synced folders. Close/library-switch saves capture the final values immediately. Unopened categories retain their saved preferences, new categories use their own defaults, and missing/invalid values fall back safely. The existing version-1 preference schema remains compatible. The manual is intentionally unchanged for this patch.

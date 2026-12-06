@@ -342,7 +342,7 @@ public sealed partial class MainForm : TrackerForm
     LibraryViewState CaptureViewState()
     {
         categorySearches[Category]=search.Text;var tag=SelectedTag;
-        return new LibraryViewState{Category=Category,DocumentsUseActiveFolder=activeFolder,TreeFilterIncludeKeywords=treeFilterKeywords.Checked,FolderId=tag?.Folder.Id??"",NodeKind=tag?.Kind??"branch",KeywordIndex=tag?.Index??-1,KeywordText=tag?.Kind=="keyword"?tag.Folder.Keywords.ElementAtOrDefault(tag.Index)??"":"",Searches=new(categorySearches),ColumnOrders=CaptureResultColumnOrders()};
+        return new LibraryViewState{Category=Category,DocumentsUseActiveFolder=activeFolder,TreeFilterIncludeKeywords=treeFilterKeywords.Checked,FolderId=tag?.Folder.Id??"",NodeKind=tag?.Kind??"branch",KeywordIndex=tag?.Index??-1,KeywordText=tag?.Kind=="keyword"?tag.Folder.Keywords.ElementAtOrDefault(tag.Index)??"":"",Searches=new(categorySearches),ColumnOrders=CaptureResultColumnOrders(),ColumnWidths=CaptureResultColumnWidths()};
     }
     void SaveViewState()
     {
@@ -351,6 +351,7 @@ public sealed partial class MainForm : TrackerForm
     void ApplyViewState(LibraryViewState state)
     {
         RestoreResultColumnOrders(state.ColumnOrders);
+        RestoreResultColumnWidths(state.ColumnWidths);
         ClearTreeFilter();
         restoringView=loadingTree=true;
         try

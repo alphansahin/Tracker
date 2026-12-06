@@ -1,4 +1,4 @@
-TRACKER v3.3.0 — PORTABLE WINDOWS x64
+TRACKER v3.3.1 — PORTABLE WINDOWS x64
 
 Extract the complete ZIP into a writable folder and run Tracker.exe.
 Windows 10/11 x64 is required. No installer, administrator rights or separate
@@ -27,6 +27,8 @@ a folder picker. Delete checked permanently removes paired metadata/attachments;
 background progress and recovery journals handle interrupted work and file locks.
 
 PERSONALIZATION
+Each category remembers every column width as well as its column order. Widths
+are saved in the library after a short resizing pause to avoid repeated sync writes.
 Drag column headers to reorder; each category remembers its order. Main window
 size, position and maximized state are remembered and fitted to available screens.
 Settings explains file locations, library health, author defaults and integrity.
