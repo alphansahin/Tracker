@@ -36,7 +36,8 @@ Tracker temporary work uses its own user TEMP area where possible, with safe
 same-volume fallback. No extra permissions are required for normal user folders.
 
 HELP AND LICENSE
-See Tracker-V3-User-Manual.pdf for the illustrated instructions and recovery notes.
+See the updated v3.3.1 Tracker-V3-User-Manual.pdf for illustrated instructions,
+remembered column widths and recovery notes.
 Created by Alphan Sahin; development assistance: OpenAI Codex.
 Source-available under PolyForm Noncommercial 1.0.0 (LICENSE.txt / NOTICE.txt).
 See THIRD_PARTY_NOTICES.md and licenses/. Browser upload completion is controlled

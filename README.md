@@ -52,9 +52,9 @@ This version includes the following improvements:
 - **Keep deletion responsive and sync-aware:** delete in the background with progress, retain one safety scan and update only the removed index entries. Temporary Dropbox-style locks preserve recovery journals for later cleanup; interrupted uncommitted operations restore paired files. Temporary work uses Tracker-owned user TEMP storage where possible.
 - **Restore the workspace safely:** remember the main window size, position and maximized state. Fit oversized or partly hidden windows to available screens; recover positions from disconnected monitors while retaining valid multi-monitor layouts.
 - **Simplify forms and export:** hide irrelevant PDF-autofill controls for notes and chronicles, keep them for documents and cabinets, and use a standard export folder picker without an extra description. Improve status text, UI callback handling and complete version identification.
-- **Manual:** retain the existing illustrated manual unchanged for this patch; column-width persistence is described above.
+- **Updated illustrated manual:** the v3.3.1 PDF and Markdown guide now explain remembered column widths, separate category/library layouts and debounced saving, with current proportional screenshots.
 
-The final v3.3.1 executable passed 58 focused version/personalization checks. The same column-width implementation also passed 447 interface checks before the version-number correction. Tests use disposable data; the manual is unchanged. File-lock checks simulate sync contention, rather than simultaneous editing from multiple Dropbox clients. Close Tracker and let syncing finish before using the library on another computer.
+The final v3.3.1 executable passed 58 focused version/personalization checks. The same column-width implementation also passed 447 interface checks before the version-number correction. Tests use disposable data. The included manual is updated for v3.3.1. File-lock checks simulate sync contention, rather than simultaneous editing from multiple Dropbox clients. Close Tracker and let syncing finish before using the library on another computer.
 
 ## Documentation
 

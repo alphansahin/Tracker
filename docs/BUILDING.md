@@ -71,4 +71,4 @@ See [architecture](ARCHITECTURE.md) for the source/component map and data flow, 
 
 The earlier v3.3.0 executable passed 674 full regression checks, 77 focused maintenance/recovery checks and 46 version/personalization checks. Rebuilding changes its compile timestamp and whole-file hash. Native Explorer interaction and real browser-account acceptance are distinct from ordinary unattended regression checks.
 
-The v3.3.1 column-width update passed 58 focused version/personalization checks on its final executable. Its unchanged functional code passed 447 interface checks before the version correction. The existing manual is retained unchanged.
+The v3.3.1 column-width update passed 58 focused version/personalization checks on its final executable. Its unchanged functional code passed 447 interface checks before the version correction. The illustrated manual is updated for v3.3.1.
